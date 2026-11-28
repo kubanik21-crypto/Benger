@@ -20,7 +20,7 @@ import javax.net.ssl.HttpsURLConnection;
 /** Typed training source transport. GET only. No destination writes, credentials in JS bridge or persisted payload. */
 @CapacitorPlugin(name="BengerTrainingSheets")
 public final class BengerTrainingSheetsPlugin extends Plugin {
-    private final AtomicBoolean busy=new AtomicBoolean(false);
+    private static final AtomicBoolean busy=new AtomicBoolean(false);
     private final ExecutorService executor=Executors.newSingleThreadExecutor();
     private volatile boolean destroyed;
     private final ScheduledThreadPoolExecutor timeouts=new ScheduledThreadPoolExecutor(1);
@@ -49,29 +49,39 @@ public final class BengerTrainingSheetsPlugin extends Plugin {
     private void work(PluginCall call,Work work){getActivity().runOnUiThread(()->{if(destroyed||!busy.compareAndSet(false,true)){reject(call,"busy");return;}try{BengerGoogleAuthPlugin a=auth();BengerGoogleAuthPlugin.SheetLease lease=a.sheetLease();if(lease==null)throw new Fault("authorization-required");if(!online())throw new Fault("offline");if(BengerGoogleSheetsPlugin.busy())throw new Fault("busy");executor.execute(()->{try{JSObject result=work.run(a,lease);if(!a.leaseCurrent(lease))throw new Fault("authorization-required");if(!destroyed)call.resolve(result);}catch(Fault f){if(!destroyed)reject(call,f.code);}catch(TrainingSourceProtocol.Invalid e){if(!destroyed)reject(call,e.code);}catch(Exception ignored){if(!destroyed)reject(call,"source-invalid");}finally{busy.set(false);}});}catch(Fault f){busy.set(false);reject(call,f.code);}catch(Exception ignored){busy.set(false);reject(call,"source-invalid");}});}
     private JSONObject get(BengerGoogleAuthPlugin a,BengerGoogleAuthPlugin.SheetLease lease,TrainingSourceProtocol p,String endpoint) throws Exception {
         if(destroyed||!a.leaseCurrent(lease))throw new Fault("authorization-required");if(!online())throw new Fault("offline");
-        String metadata="https://www.googleapis.com/drive/v3/files/"+p.SOURCE_ID+"?fields=id,name,mimeType,trashed";
+        String metadata="https://www.googleapis.com/drive/v3/files/"+p.SOURCE_ID+"?fields=id,name,mimeType,trashed,version";
         if(!endpoint.equals(metadata)&&!endpoint.equals(p.endpoint())&&!endpoint.startsWith("https://sheets.googleapis.com/v4/spreadsheets/"+p.SOURCE_ID+"?includeGridData=true&ranges="+TrainingSourceProtocol.TAB+"!M"))throw new Fault("source-invalid");
-        HttpsURLConnection c=(HttpsURLConnection)new URL(endpoint).openConnection();c.setRequestMethod("GET");c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(20000);c.setRequestProperty("Authorization","Bearer "+lease.bearer);c.setRequestProperty("Accept","application/json");
+        HttpsURLConnection c=(HttpsURLConnection)new URL(endpoint).openConnection();c.setUseCaches(false);c.setRequestProperty("Cache-Control","no-cache");c.setRequestMethod("GET");c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(20000);c.setRequestProperty("Authorization","Bearer "+lease.bearer);c.setRequestProperty("Accept","application/json");
         try{int status=c.getResponseCode();if(status==401){getActivity().runOnUiThread(()->a.invalidateSheetToken(lease));throw new Fault("authorization-required");}if(status==400)throw new Fault("training-tab");if(status==403||status==404)throw new Fault("source-permission");if(status==429)throw new Fault("quota");if(status<200||status>=300)throw new Fault("source-api");try(InputStream in=c.getInputStream()){ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(out.size()+n>TrainingSourceProtocol.MAX_BYTES)throw new Fault("source-limit");out.write(b,0,n);}return new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8));}}finally{c.disconnect();}
     }
-    private JSONObject verify(BengerGoogleAuthPlugin a,BengerGoogleAuthPlugin.SheetLease lease,TrainingSourceProtocol p)throws Exception{JSONObject file=get(a,lease,p,"https://www.googleapis.com/drive/v3/files/"+p.SOURCE_ID+"?fields=id,name,mimeType,trashed");p.file(file);return file;}
+    private JSONObject verify(BengerGoogleAuthPlugin a,BengerGoogleAuthPlugin.SheetLease lease,TrainingSourceProtocol p)throws Exception{JSONObject file=get(a,lease,p,"https://www.googleapis.com/drive/v3/files/"+p.SOURCE_ID+"?fields=id,name,mimeType,trashed,version");p.file(file);return file;}
     private void bindSelected(BengerGoogleAuthPlugin a,BengerGoogleAuthPlugin.SheetLease lease,String id,PickerFlow flow)throws Exception{
         TrainingSourceProtocol p=new TrainingSourceProtocol(id);
         String raw=getContext().getSharedPreferences("benger-google-sheets-v1",Context.MODE_PRIVATE).getString(RecipeSourceProtocol.account(lease.account),null);
         if(raw!=null&&id.equals(new JSONObject(raw).optString("spreadsheetId")))throw new Fault("training-source-kind");
         JSONObject f=verify(a,lease,p);String name=f.getString("name");if(name.isEmpty()||name.length()>200)throw new Fault("source-invalid");JSONObject first=get(a,lease,p,p.endpoint());p.columns=p.readColumns(first);if(p.columns>14)first=get(a,lease,p,p.endpoint());p.metadata(first);
         if(!a.leaseCurrent(lease)||flow.done.get()||flow.expired()||picker!=flow)throw new Fault("authorization-required");
-        JSONObject binding=new JSONObject().put("id",id).put("name",name).put("revision",UUID.randomUUID().toString());
+        JSONObject binding=new JSONObject().put("id",id).put("name",name).put("revision",UUID.randomUUID().toString()).put("columns",p.columns);
         if(!prefs().edit().putString(RecipeSourceProtocol.account(lease.account),binding.toString()).commit())throw new Fault("source-storage");
     }
     @PluginMethod public void getStatus(PluginCall call){getActivity().runOnUiThread(()->{try{call.resolve(status());}catch(Exception ignored){reject(call,"source-invalid");}});}
     @PluginMethod public void unlinkSource(PluginCall call){getActivity().runOnUiThread(()->{if(!busy.compareAndSet(false,true)){reject(call,"busy");return;}try{BengerGoogleAuthPlugin.SheetLease lease=auth().sheetLease();if(lease==null)throw new Fault("authorization-required");if(!prefs().edit().remove(RecipeSourceProtocol.account(lease.account)).commit())throw new Fault("source-storage");call.resolve(status());}catch(Fault f){reject(call,f.code);}catch(Exception e){reject(call,"source-storage");}finally{busy.set(false);}});}
+    private JSObject readResult(BengerGoogleAuthPlugin a,BengerGoogleAuthPlugin.SheetLease lease,JSONObject binding,TrainingSourceProtocol p,String proof,JSONObject data)throws Exception{
+        if(!binding.toString().equals(saved(lease).toString()))throw new Fault("source-changing");if(!a.leaseCurrent(lease)||destroyed)throw new Fault("authorization-required");binding.put("lastCheck",System.currentTimeMillis()).put("columns",p.columns);if(!prefs().edit().putString(RecipeSourceProtocol.account(lease.account),binding.toString()).commit())throw new Fault("source-storage");JSObject out=status();out.put("unchanged",data==null);if(proof!=null)out.put("fingerprint",proof);if(data!=null)out.put("data",data);return out;
+    }
     @PluginMethod public void readPublications(PluginCall call){work(call,(a,lease)->{
-        JSONObject binding=saved(lease);if(binding==null)throw new Fault("source-unlinked");TrainingSourceProtocol p=new TrainingSourceProtocol(binding.getString("id"));verify(a,lease,p);
-        JSONObject first=get(a,lease,p,p.endpoint());p.columns=p.readColumns(first);if(p.columns>14)first=get(a,lease,p,p.endpoint());JSONArray rows=p.metadata(first);java.util.List<Integer> ready=TrainingSourceProtocol.readyRows(rows);
+        JSONObject binding=saved(lease);if(binding==null)throw new Fault("source-unlinked");TrainingSourceProtocol p=new TrainingSourceProtocol(binding.getString("id"));p.columns=binding.optInt("columns",14);TrainingSourceProtocol.columnName(p.columns);
+        String supplied=call.getString("fingerprint");if(supplied!=null&&!supplied.matches("[a-f0-9]{64}"))throw new Fault("source-invalid");
+        String proof=p.revisionProof(verify(a,lease,p));
+        // Drive version is server-owned and changes for file edits, including payload-only edits.
+        // An absent version never permits an unchanged response.
+        if(proof!=null&&proof.equals(supplied)){
+            if(!proof.equals(p.revisionProof(verify(a,lease,p))))throw new Fault("source-changing");return readResult(a,lease,binding,p,proof,null);
+        }
+        JSONObject first=get(a,lease,p,p.endpoint());int columns=p.readColumns(first);if(columns!=p.columns){p.columns=columns;first=get(a,lease,p,p.endpoint());}JSONArray rows=p.metadata(first);java.util.List<Integer> ready=TrainingSourceProtocol.readyRows(rows);
         int totalBytes=0;for(int i=0;i<ready.size();i+=25){java.util.List<Integer> batch=ready.subList(i,Math.min(ready.size(),i+25));JSONObject payload=get(a,lease,p,p.payloadEndpoint(batch));totalBytes+=payload.toString().getBytes(StandardCharsets.UTF_8).length;if(totalBytes>8*1024*1024)throw new Fault("source-limit");p.payload(rows,payload,new java.util.HashSet<>(batch));}
         JSONObject second=get(a,lease,p,p.endpoint());p.assertUnchanged(first,second);
-        if(!binding.toString().equals(saved(lease).toString()))throw new Fault("source-changing");if(!a.leaseCurrent(lease))throw new Fault("authorization-required");binding.put("lastCheck",System.currentTimeMillis());if(!prefs().edit().putString(RecipeSourceProtocol.account(lease.account),binding.toString()).commit())throw new Fault("source-storage");JSObject out=status();out.put("data",p.materialize(rows));return out;
+        if(proof!=null&&!proof.equals(p.revisionProof(verify(a,lease,p))))throw new Fault("source-changing");return readResult(a,lease,binding,p,proof,p.materialize(rows));
     });}
     private String pickerHtml() throws IOException {
         try(InputStream in=getContext().getAssets().open("google-training-picker.html")){ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(bytes.size()+n>32768)throw new IOException();bytes.write(b,0,n);}return new String(bytes.toByteArray(),StandardCharsets.UTF_8);}

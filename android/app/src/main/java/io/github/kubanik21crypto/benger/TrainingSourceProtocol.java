@@ -26,6 +26,7 @@ final class TrainingSourceProtocol {
         return text;
     }
     void assertUnchanged(JSONObject first,JSONObject second)throws Exception{if(!GoogleSheetsWire.hash(first).equals(GoogleSheetsWire.hash(second)))throw new Invalid("source-changing");}
+    String revisionProof(JSONObject file)throws Exception{Object v=file.opt("version");if(!(v instanceof String)||!((String)v).matches("[0-9]{1,30}"))return null;return GoogleSheetsWire.hash(new JSONObject().put("sourceId",SOURCE_ID).put("version",v));}
     static final int MAX_BYTES=8*1024*1024;
     String endpoint(){return endpoint(TAB);}
     String endpoint(String tab){checkTab(tab);return "https://sheets.googleapis.com/v4/spreadsheets/"+SOURCE_ID+"?includeGridData=true&ranges="+tab+"!A:L&ranges="+tab+"!N:"+columnName(columns)+"&ranges="+tab+"!M1&fields=spreadsheetId,sheets(properties(title,gridProperties(columnCount)),data(startRow,startColumn,rowData(values(userEnteredValue))))";}

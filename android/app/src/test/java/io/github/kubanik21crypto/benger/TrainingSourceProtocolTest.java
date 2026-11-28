@@ -23,4 +23,12 @@ public class TrainingSourceProtocolTest {
   JSONArray rows=p.metadata(metadata),payload=new JSONArray();java.util.List<Integer> ready=TrainingSourceProtocol.readyRows(rows);for(int row:ready)payload.put(block(row,12,new Object[][]{{grid.getJSONArray(row).getString(12)}}));p.payload(rows,response(payload),new HashSet<>(ready));StringBuilder raw=new StringBuilder();for(int row:ready)raw.append(TrainingSourceProtocol.payloadValue(rows.getJSONArray(row).getJSONObject(12)));
   String original=new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("../../docs/examples/training-plans/month-v1.json")),java.nio.charset.StandardCharsets.UTF_8);assertEquals(original,raw.toString());byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(raw.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));StringBuilder hex=new StringBuilder();for(byte v:digest)hex.append(String.format("%02x",v&255));assertEquals(grid.getJSONArray(1).getString(13),hex.toString());assertEquals(16,new JSONObject(raw.toString()).getJSONArray("sessions").length());
  }
+ @Test public void revisionProofIsServerVersionBoundToSourceAndMissingVersionFallsBack()throws Exception{
+  JSONObject file=new JSONObject().put("version","12345678901234567890");
+  String proof=p.revisionProof(file);assertTrue(proof.matches("[a-f0-9]{64}"));assertEquals(proof,p.revisionProof(new JSONObject(file.toString())));
+  assertNotEquals(proof,p.revisionProof(new JSONObject().put("version","12345678901234567891")));
+  assertNotEquals(proof,new TrainingSourceProtocol("another_synthetic_source_123456").revisionProof(file));
+  for(Object version:new Object[]{JSONObject.NULL,123,"","x","1".repeat(31)})assertNull(p.revisionProof(new JSONObject().put("version",version)));
+  assertNull(p.revisionProof(new JSONObject()));
+ }
 }
