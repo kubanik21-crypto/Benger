@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BengerGoogleAuthPlugin.class);
         registerPlugin(BengerGoogleSheetsPlugin.class);
         registerPlugin(BengerRecipeSheetsPlugin.class);
+        registerPlugin(BengerTrainingSheetsPlugin.class);
         super.onCreate(state);
         viewportInitialActivityDensityDpi = getResources().getConfiguration().densityDpi;
         View root = findViewById(android.R.id.content);

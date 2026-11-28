@@ -22,6 +22,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="benger" android:host="recipe-picker-return" />
+                <data android:scheme="benger" android:host="training-picker-return" />
             </intent-filter>
 
         </activity>
