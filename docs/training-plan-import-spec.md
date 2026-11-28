@@ -1,6 +1,6 @@
 # Kontrakt importu planów treningowych — v1 / etap 5B
 
-**Status: zaakceptowany kontrakt; lokalny importer wdrożony na gałęzi testowej w 5B.** Implementacja, granice i instrukcja dla czatu Treningi: [training-plan-import-5b.md](training-plan-import-5b.md). Integracja Google Sheets treningów pozostaje przyszłym etapem. Przykłady nie są indywidualnym planem użytkownika. Audyt: [training-integration-audit.md](training-integration-audit.md). Formalna struktura: [training-plan-import.schema.json](training-plan-import.schema.json). Katalog: [training-exercise-catalog-spec.md](training-exercise-catalog-spec.md).
+**Status: zaakceptowany kontrakt; lokalny importer wdrożony na gałęzi testowej w 5B.** Implementacja, granice i instrukcja dla czatu Treningi: [training-plan-import-5b.md](training-plan-import-5b.md). Ręczny transport Google Sheets realizuje [etap 5D](training-sheets-5d.md); automatyzacja pozostaje przyszłym etapem. Przykłady nie są indywidualnym planem użytkownika. Audyt: [training-integration-audit.md](training-integration-audit.md). Formalna struktura: [training-plan-import.schema.json](training-plan-import.schema.json). Katalog: [training-exercise-catalog-spec.md](training-exercise-catalog-spec.md).
 
 ## 1. Zakres v1 i granice modeli
 
@@ -153,9 +153,9 @@ Uzgadniać **B** = ostatni zaakceptowany stan źródłowy/projekcja, **L** = bie
 
 Stan importu musi rozróżniać receivedBlockVersion, appliedVersionPerSession, archivedProtectedVersions i pending. Można atomowo zastosować bezkonfliktowe przyszłe jednostki oraz zapisać listę konfliktów, ale **nie oznaczyć całego bloku jako w pełni zaktualizowanego**, jeśli część pozostaje przy starszej wersji. Receipt odróżnia odczyt/zweryfikowanie od zastosowania. Wszystkie decyzje i wynik stosowania jednego preview zapisują się atomowo; błąd transakcji nie zostawia połowy zmian.
 
-## 9. Google Sheets — projekt na późniejszy etap
+## 9. Google Sheets — ręczny transport etapu 5D
 
-Rekomendacja: prywatny, osobny skoroszyt **Benger – Training Plans**, wybierany raz przez istniejący system-browser Google Picker. Zakładka **BENGER_TRAINING_PLANS**. To trzecie, odrębne powiązanie obok RAW DATA i źródła żywieniowego; nie nadpisywać żadnego z nich.
+Transport 5D: prywatny, osobny skoroszyt **Benger – Training Plans**, wybierany raz przez istniejący system-browser Google Picker. Zakładka **BENGER_TRAINING_PLANS**. To trzecie, odrębne powiązanie obok RAW DATA i źródła żywieniowego; nie nadpisywać żadnego z nich.
 
 OAuth pozostaje **drive.file**, bez nowego backendu, płatnych usług i sekretów w JS. Samo włączenie API nie daje dostępu do dowolnego istniejącego arkusza: wybrany plik musi być przyznany aplikacji przez Picker. Użyć tego samego projektu OAuth/Picker i natywnego zarządzania tokenami; nie kopiować tokenu do localStorage/backupów. Rozłączenie/zmiana konta zatrzymuje odczyt i nie usuwa lokalnych planów.
 

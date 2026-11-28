@@ -1,6 +1,8 @@
 package io.github.kubanik21crypto.benger;
 import org.json.*;import org.junit.Test;import static org.junit.Assert.*;import java.util.*;
 public class TrainingSourceProtocolTest {
+ @Test public void extraNonemptyColumnsAreRejectedButEmptyGridColumnsAreAllowed()throws Exception{TrainingSourceProtocol p=new TrainingSourceProtocol(ID);JSONObject d=metadata();d.getJSONArray("sheets").getJSONObject(0).getJSONObject("properties").put("gridProperties",new JSONObject().put("columnCount",26));assertEquals(26,p.readColumns(d));p.columns=26;assertTrue(p.endpoint().contains("N:Z"));assertEquals("ZZZ",TrainingSourceProtocol.columnName(18278));d.getJSONArray("sheets").getJSONObject(0).getJSONArray("data").put(block(0,14,new Object[][]{{""}}));p.metadata(d);d.getJSONArray("sheets").getJSONObject(0).getJSONArray("data").put(block(1,14,new Object[][]{{"unexpected"}}));try{p.metadata(d);fail();}catch(TrainingSourceProtocol.Invalid e){assertEquals("training-columns",e.code);}}
+
  static final String ID="synthetic_training_source_123456";
  final TrainingSourceProtocol p=new TrainingSourceProtocol(ID);
  static JSONObject cell(Object v)throws Exception{return new JSONObject().put("userEnteredValue",new JSONObject().put(v instanceof Number?"numberValue":"stringValue",v));}

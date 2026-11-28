@@ -59,7 +59,7 @@ public final class BengerTrainingSheetsPlugin extends Plugin {
         TrainingSourceProtocol p=new TrainingSourceProtocol(id);
         String raw=getContext().getSharedPreferences("benger-google-sheets-v1",Context.MODE_PRIVATE).getString(RecipeSourceProtocol.account(lease.account),null);
         if(raw!=null&&id.equals(new JSONObject(raw).optString("spreadsheetId")))throw new Fault("training-source-kind");
-        JSONObject f=verify(a,lease,p);String name=f.getString("name");if(name.isEmpty()||name.length()>200)throw new Fault("source-invalid");p.metadata(get(a,lease,p,p.endpoint()));
+        JSONObject f=verify(a,lease,p);String name=f.getString("name");if(name.isEmpty()||name.length()>200)throw new Fault("source-invalid");JSONObject first=get(a,lease,p,p.endpoint());p.columns=p.readColumns(first);if(p.columns>14)first=get(a,lease,p,p.endpoint());p.metadata(first);
         if(!a.leaseCurrent(lease)||flow.done.get()||flow.expired()||picker!=flow)throw new Fault("authorization-required");
         JSONObject binding=new JSONObject().put("id",id).put("name",name).put("revision",UUID.randomUUID().toString());
         if(!prefs().edit().putString(RecipeSourceProtocol.account(lease.account),binding.toString()).commit())throw new Fault("source-storage");
@@ -68,7 +68,7 @@ public final class BengerTrainingSheetsPlugin extends Plugin {
     @PluginMethod public void unlinkSource(PluginCall call){getActivity().runOnUiThread(()->{if(!busy.compareAndSet(false,true)){reject(call,"busy");return;}try{BengerGoogleAuthPlugin.SheetLease lease=auth().sheetLease();if(lease==null)throw new Fault("authorization-required");if(!prefs().edit().remove(RecipeSourceProtocol.account(lease.account)).commit())throw new Fault("source-storage");call.resolve(status());}catch(Fault f){reject(call,f.code);}catch(Exception e){reject(call,"source-storage");}finally{busy.set(false);}});}
     @PluginMethod public void readPublications(PluginCall call){work(call,(a,lease)->{
         JSONObject binding=saved(lease);if(binding==null)throw new Fault("source-unlinked");TrainingSourceProtocol p=new TrainingSourceProtocol(binding.getString("id"));verify(a,lease,p);
-        JSONObject first=get(a,lease,p,p.endpoint());JSONArray rows=p.metadata(first);java.util.List<Integer> ready=TrainingSourceProtocol.readyRows(rows);
+        JSONObject first=get(a,lease,p,p.endpoint());p.columns=p.readColumns(first);if(p.columns>14)first=get(a,lease,p,p.endpoint());JSONArray rows=p.metadata(first);java.util.List<Integer> ready=TrainingSourceProtocol.readyRows(rows);
         int totalBytes=0;for(int i=0;i<ready.size();i+=25){java.util.List<Integer> batch=ready.subList(i,Math.min(ready.size(),i+25));JSONObject payload=get(a,lease,p,p.payloadEndpoint(batch));totalBytes+=payload.toString().getBytes(StandardCharsets.UTF_8).length;if(totalBytes>8*1024*1024)throw new Fault("source-limit");p.payload(rows,payload,new java.util.HashSet<>(batch));}
         JSONObject second=get(a,lease,p,p.endpoint());p.assertUnchanged(first,second);
         if(!binding.toString().equals(saved(lease).toString()))throw new Fault("source-changing");if(!a.leaseCurrent(lease))throw new Fault("authorization-required");binding.put("lastCheck",System.currentTimeMillis());if(!prefs().edit().putString(RecipeSourceProtocol.account(lease.account),binding.toString()).commit())throw new Fault("source-storage");JSObject out=status();out.put("data",p.materialize(rows));return out;
@@ -118,7 +118,7 @@ public final class BengerTrainingSheetsPlugin extends Plugin {
         if("error".equals(value.type)){finishPicker(flow,null,"picker-unavailable");return;}
         if(!flow.server.hasDeliveredConfig()){finishPicker(flow,null,"picker-session-ended");return;}
         if(!flow.processing.compareAndSet(false,true))return;
-        executor.execute(()->{try{BengerGoogleAuthPlugin a=auth();BengerGoogleAuthPlugin.SheetLease lease=flow.lease;if(flow.done.get()||flow.expired()||lease==null||!a.leaseCurrent(lease))throw new Fault("authorization-required");if(flow.done.get()||flow.expired()||picker!=flow||!a.leaseCurrent(lease))throw new Fault("authorization-required");bindSelected(a,lease,value.id,flow);finishPicker(flow,status(),null);}catch(Fault f){finishPicker(flow,null,f.code);}catch(Exception ignored){finishPicker(flow,null,"source-invalid");}});
+        executor.execute(()->{try{BengerGoogleAuthPlugin a=auth();BengerGoogleAuthPlugin.SheetLease lease=flow.lease;if(flow.done.get()||flow.expired()||lease==null||!a.leaseCurrent(lease))throw new Fault("authorization-required");if(flow.done.get()||flow.expired()||picker!=flow||!a.leaseCurrent(lease))throw new Fault("authorization-required");bindSelected(a,lease,value.id,flow);finishPicker(flow,status(),null);}catch(Fault f){finishPicker(flow,null,f.code);}catch(TrainingSourceProtocol.Invalid e){finishPicker(flow,null,e.code);}catch(Exception ignored){finishPicker(flow,null,"source-invalid");}});
     }
     @Override protected void handleOnPause(){super.handleOnPause();PickerFlow flow=picker;if(flow!=null)flow.paused=true;}
     @Override protected void handleOnResume(){super.handleOnResume();PickerFlow flow=picker;if(flow!=null&&flow.paused)getBridge().getWebView().postDelayed(()->{if(picker==flow&&!flow.done.get()&&!flow.processing.get())finishPicker(flow,cancelled(),null);},500);}
