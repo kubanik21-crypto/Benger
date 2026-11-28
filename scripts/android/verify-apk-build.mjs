@@ -10,7 +10,7 @@ function verifyIdentityAndFlags({badging,buildConfig,version,versionCode,env={}}
   const id=buildConfig.match(/BENGER_PICKER_APP_ID\s*=\s*("[^"\r\n]*")\s*;/),key=buildConfig.match(/BENGER_PICKER_API_KEY\s*=\s*("[^"\r\n]*")\s*;/);
   if(!/BENGER_RECIPE_PICKER_ENABLED\s*=\s*true\s*;/.test(buildConfig)||!id||JSON.parse(id[1])!==env.BENGER_PICKER_APP_ID||!key||JSON.parse(key[1])!==env.BENGER_PICKER_API_KEY)throw Error('Native Picker configuration did not match the requested build.');
  }
- return {googleAuthorizationEnabled:google,recipePickerEnabled:picker,...(picker?{recipePickerAppId:env.BENGER_PICKER_APP_ID,distribution:'manual-test-only',featureBaseCommit:'759df23'}:{})};
+ return {googleAuthorizationEnabled:google,recipePickerEnabled:picker,...(picker?{recipePickerAppId:env.BENGER_PICKER_APP_ID,distribution:'manual-test-only',featureBaseCommit:'39ca395'}:{})};
 }
 
 export function verifyApkBuild(input){
@@ -21,6 +21,6 @@ export function verifyApkBuild(input){
 export function verifyUnsignedApkBuild(input){return {...verifyIdentityAndFlags(input),signingState:'unsigned-do-not-install'};}
 /** Whitelist the public transfer metadata before using the existing private signing key. */
 export function validateUnsignedArtifactMetadata(m,expected){
- if(!m||m.signingState!=='unsigned-do-not-install'||m.applicationId!=='io.github.kubanik21crypto.benger'||m.version!=='1.0.26'||!Number.isSafeInteger(m.versionCode)||m.versionCode<=28642247||m.versionCode>2100000000||m.expectedCertificateSha256!==expected||!/^[a-f0-9]{40}$/.test(m.build??'')||!/^[a-f0-9]{64}$/.test(m.sha256??'')||m.googleAuthorizationEnabled!==true||m.recipePickerEnabled!==true||m.recipePickerAppId!=='481332161595'||typeof m.builtAt!=='string'||!Number.isFinite(Date.parse(m.builtAt)))throw Error('The CI artifact metadata does not match the requested update.');
+ if(!m||m.signingState!=='unsigned-do-not-install'||m.applicationId!=='io.github.kubanik21crypto.benger'||m.version!=='1.0.27'||!Number.isSafeInteger(m.versionCode)||m.versionCode<=28659714||m.versionCode>2100000000||m.expectedCertificateSha256!==expected||!/^[a-f0-9]{40}$/.test(m.build??'')||!/^[a-f0-9]{64}$/.test(m.sha256??'')||m.googleAuthorizationEnabled!==true||m.recipePickerEnabled!==true||m.recipePickerAppId!=='481332161595'||typeof m.builtAt!=='string'||!Number.isFinite(Date.parse(m.builtAt)))throw Error('The CI artifact metadata does not match the requested update.');
  return {applicationId:m.applicationId,version:m.version,versionCode:m.versionCode,build:m.build,builtAt:new Date(m.builtAt).toISOString(),sha256:m.sha256};
 }

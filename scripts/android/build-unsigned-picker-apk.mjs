@@ -10,7 +10,8 @@ const out=resolve(process.argv[2]),sha=execFileSync('git',['rev-parse','HEAD'],{
 execFileSync('git',['merge-base','--is-ancestor','58bfd99',sha],{cwd:root,stdio:'pipe'});
 execFileSync('git',['merge-base','--is-ancestor','540344f',sha],{cwd:root,stdio:'pipe'});
 execFileSync('git',['merge-base','--is-ancestor','69e13f2',sha],{cwd:root,stdio:'pipe'});
-if(version!=='1.0.26'||!Number.isSafeInteger(versionCode)||versionCode<=28642247||versionCode>2100000000)throw Error('Invalid test update version.');
+execFileSync('git',['merge-base','--is-ancestor','39ca395',sha],{cwd:root,stdio:'pipe'});
+if(version!=='1.0.27'||!Number.isSafeInteger(versionCode)||versionCode<=28659714||versionCode>2100000000)throw Error('Invalid test update version.');
 execFileSync('npm',['run','android:prepare'],{cwd:root,env,stdio:'inherit'});
 execFileSync('./gradlew',['--no-daemon','--console=plain','-PbengerUnsignedApk=true','-PbengerVersionCode='+versionCode,':app:assembleRelease',':app:lintRelease'],{cwd:resolve(root,'android'),env,stdio:'inherit'});
 const apk=resolve(root,'android/app/build/outputs/apk/release/app-release-unsigned.apk'),tools=resolve(env.ANDROID_HOME,'build-tools/36.0.0');
@@ -18,6 +19,6 @@ const badging=execFileSync(resolve(tools,'aapt'),['dump','badging',apk],{env,enc
 const verified=verifyUnsignedApkBuild({badging,buildConfig,version,versionCode,env});
 const signature=spawnSync(resolve(tools,'apksigner'),['verify',apk],{env,encoding:'utf8'});if(signature.error||signature.status!==1)throw Error('Unsigned artifact did not have the expected unsigned state.');
 const packaged=execFileSync(resolve(tools,'aapt'),['list',apk],{env,encoding:'utf8'}).split('\n');if(!packaged.includes('assets/google-training-picker.html'))throw Error('Training Picker asset is missing.');for(const name of await readdir(resolve(root,'vendor/ocr')))if(!packaged.includes('assets/public/vendor/ocr/'+name))throw Error('Offline OCR asset is missing.');
-await mkdir(out,{recursive:true});const filename=`Benger-UNSIGNED-1.0.26-${sha.slice(0,7)}.apk`;await copyFile(apk,resolve(out,filename));const bytes=await readFile(apk);
+await mkdir(out,{recursive:true});const filename=`Benger-UNSIGNED-1.0.27-${sha.slice(0,7)}.apk`;await copyFile(apk,resolve(out,filename));const bytes=await readFile(apk);
 const metadata={app:'Benger',applicationId:'io.github.kubanik21crypto.benger',version,versionCode,build:sha,builtAt:new Date().toISOString(),filename,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),expectedCertificateSha256:(await readFile(resolve(root,'android/signing-certificate.sha256'),'utf8')).trim(),...verified};
 await writeFile(resolve(out,'metadata.json'),JSON.stringify(metadata,null,2)+'\n');console.log('Unsigned artifact prepared for local signing. DO NOT INSTALL.');
