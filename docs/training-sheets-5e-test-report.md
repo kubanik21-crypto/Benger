@@ -20,7 +20,7 @@ Szczegóły obsługi, polityki, kosztu API i odbioru: [training-sheets-5e.md](tr
 ## Testy
 
 - Node: **1970/1970**, bez błędów (również ponownie w CI).
-- Pełne Chromium: **408/408**, bez błędów.
+- Pełne Chromium: **408/408**, bez błędów; testy Chromium w CI również zakończone powodzeniem.
 - Dedykowany zestaw automatyzacji: **16/16** po finalnej poprawce pamięci odroczonego podglądu.
 - Dedykowane testy Chromium transportu/repozytorium/UI: **4/4**.
 - Kontrola konfiguracji wydania: **31/31**.
@@ -38,6 +38,17 @@ Pomiar bezczynności: domyślnie wyłączona automatyzacja przez symulowaną dob
 
 Testowy workflow: https://github.com/kubanik21-crypto/Benger/actions/runs/46172618826
 
+**CI zakończone sukcesem:** Node, Chromium, kompilacja release, lintRelease, Android JUnit i upload artefaktu. Kompilacja z dotychczasowym OAuth oraz włączonym Google Picker korzystała z istniejącego sekretu CI. Nie udostępniano klucza podpisującego.
+
+Kod artefaktu: `2966480022e88a061c203224d17739752be24b79`.
+
+ZIP: [Benger-UNSIGNED-1.0.27-2966480022e88a061c203224d17739752be24b79](https://github.com/kubanik21-crypto/Benger/actions/runs/46172618826/artifacts/15274253855).
+
+SHA-256 **archiwum ZIP** publikowane przez GitHub:
+`7e88624029416bbcf0cd5cce03712ad409adf738f5b3c2672d3659b7fcea1775`.
+
+Pobranie wymaga zalogowanego użytkownika GitHub (próba anonimowa zwraca 404). Pobierz ZIP z powyższego workflow i przekaż go do podpisania tak jak wcześniejsze wydania. Przed podpisaniem sprawdzamy ten digest, metadane, applicationId, wzrost versionCode i pochodzenie commitu. Końcowy podpisany APK otrzyma własną sumę SHA-256. Nie instaluj pliku UNSIGNED ani nie odinstalowuj obecnej aplikacji.
+
 Artefakt jest **UNSIGNED, nie do instalacji**. Dotychczasowy klucz pozostaje lokalny i nie trafia do CI. Zweryfikowano zgodność dostępnego klucza z przypiętym certyfikatem i podpisaną bazą 1.0.26; końcowy podpis i kontrola finalnego APK następują po pobraniu artefaktu z CI. Nie generowano nowej tożsamości, nie odinstalowujemy aplikacji.
 
-Automatyzacja jest domyślnie wyłączona, wyłącznie Android/aktywny proces, bez WorkManagera. Blok z choć jedną zmianą wymagającą decyzji czeka w całości; nie ma częściowego automatycznego zatwierdzania. Cache nie przeżywa zamknięcia procesu. Brak `Drive.version` powoduje pełny bezpieczny odczyt. BUG-02 Phone Link pozostaje otwarty i niezależny. Nie zmieniono Google Cloud ani RAW DATA, nie scalono main i nie wdrożono produkcji.
+Automatyzacja jest domyślnie wyłączona, wyłącznie Android/aktywny proces, bez WorkManagera. Blok z choć jedną zmianą wymagającą decyzji czeka w całości; nie ma częściowego automatycznego zatwierdzania. Cache nie przeżywa zamknięcia procesu. Dotychczasowy OAuth przechowuje token wyłącznie w pamięci; po zamknięciu procesu może być konieczne ponowne połączenie konta, na które automat czeka. Brak `Drive.version` powoduje pełny bezpieczny odczyt. BUG-02 Phone Link pozostaje otwarty i niezależny. Nie zmieniono Google Cloud ani RAW DATA, nie scalono main i nie wdrożono produkcji.

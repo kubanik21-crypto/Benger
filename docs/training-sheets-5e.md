@@ -8,7 +8,7 @@ Główny panel pokazuje status, ostatnie sprawdzenie i oczekujące aktualizacje.
 
 ## Zegar i błędy
 
-Jeden timer podczas aktywnego procesu. Przy starcie i powrocie sprawdzenie następuje, jeśli od ostatniej próby minęło 30 minut (lub upłynął backoff). Powrót wcześniej nie wykonuje odczytu sieciowego. Ręczny przycisk pomija odstęp. Równoczesne żądania współdzielą jedną operację.
+Jeden timer podczas aktywnego procesu. Przy starcie i powrocie sprawdzenie następuje, jeśli od ostatniej próby minęło 30 minut (lub upłynął backoff). Powrót wcześniej nie wykonuje odczytu sieciowego. Ręczny przycisk pomija odstęp. Zachowano istniejący model OAuth: token jest tylko w pamięci natywnej. Po zamknięciu procesu może być wymagane ponowne połączenie konta; automat czeka na dostępną sesję i nie loguje użytkownika samodzielnie. Równoczesne żądania współdzielą jedną operację.
 
 Błędy przejściowe: 1, 2, 4, 8, 16, następnie 30 minut. Limit Google lub pakiet odrzucony przez walidator po odczycie: 30 minut. Błędy samego odczytu podlegają powyższemu narastającemu odstępowi. Brak autoryzacji/uprawnień czeka na działanie użytkownika. Znany brak internetu nie uruchamia timera ponowień. Zmiana konta albo źródła wymaga ponownego włączenia. Przywracanie backupu wyłącza automatykę. Nie ma WorkManagera ani zadań po zamknięciu procesu. Ukrycie/pauza blokuje zatwierdzanie pobranego w międzyczasie planu.
 
