@@ -1,3 +1,4 @@
+import {initGoogleConnectionUI} from './google-connection-ui.js';
 import {initViewportDiagnostics} from './viewport-diagnostics.js';
 import {initDailyShell} from './daily-shell.js';
 import {beginUserMutation,settleUserMutation} from './sync-intents.js';
@@ -35,6 +36,7 @@ import { NUTRITION_STORAGE_KEY } from './app-storage.js';
 
 await initNativePlatform();
 await recoverPendingImport();
+initGoogleConnectionUI();
 const polish=await initProductPolish();
 initNavigation({startRoute:polish.settings.startRoute});
 const progressUI=initProgress();
