@@ -14,6 +14,8 @@ export const GOOGLE_AUTH_MESSAGES=Object.freeze({
  'services-unavailable':'Potrzebne są dostępne i aktualne Usługi Google Play.',
  'authorization-required':'Nie udało się potwierdzić autoryzacji. Spróbuj ponownie; sprawdź konfigurację Google Cloud.',
  'revoke-pending':'Odłączono lokalnie. Zgoda w Google nie została jeszcze cofnięta. Ponów odłączenie online lub usuń dostęp w ustawieniach konta Google.',
+ 'temporarily-unavailable':'Usługa Google chwilowo niedostępna. Ponowna próba nastąpi z bezpiecznym odstępem.',
+ 'recovery-storage-error':'Nie udało się trwale zapisać ustawień konta. Odzyskiwanie wstrzymane; sprawdź pamięć urządzenia.',
  busy:'Trwa inna operacja. Dokończ lub zamknij panel Google.',
  unavailable:'Ten build nie udostępnia natywnej autoryzacji Google.',
 });
@@ -23,7 +25,9 @@ export function cleanGoogleAuthStatus(value){
   account:typeof value?.account==='string'&&value.account.length>0&&value.account.length<=320?value.account:null,
   revocationPending:value?.revocationPending===true,
   sessionExpiresAt:Number.isSafeInteger(value?.sessionExpiresAt)&&value.sessionExpiresAt>0?value.sessionExpiresAt:0,
-  scope:GOOGLE_DRIVE_FILE_SCOPE};
+  scope:GOOGLE_DRIVE_FILE_SCOPE,
+  recoveryEnabled:value?.recoveryEnabled===true,interactionRequired:value?.interactionRequired===true,
+  recoveryAfter:Number.isSafeInteger(value?.recoveryAfter)&&value.recoveryAfter>0?value.recoveryAfter:0};
  if(dto.connected&&(!dto.configured||!dto.account||!['authorized','offline','services-unavailable','busy'].includes(dto.status))||dto.status==='authorized'&&!dto.connected)return cleanGoogleAuthStatus({status:'unavailable'});
  return Object.freeze(dto);
 }
@@ -33,5 +37,5 @@ export function createGoogleAuth({native=isAndroidNative(),bridge}={}){
   try{const plugin=bridge??getNativePlugin('BengerGoogleAuth');return cleanGoogleAuthStatus(await plugin[method]());}
   catch{return cleanGoogleAuthStatus({status:'unavailable'});} // Never echo potentially sensitive native exceptions.
  }
- return {status:()=>invoke('getStatus'),connect:()=>invoke('connect'),disconnect:()=>invoke('disconnect')};
+ return {status:()=>invoke('getStatus'),connect:()=>invoke('connect'),disconnect:()=>invoke('disconnect'),recover:()=>invoke('recover'),reconnect:()=>invoke('reconnect'),watch:async callback=>{if(!native)return null;try{const p=bridge??getNativePlugin('BengerGoogleAuth');return await p.addListener('authorizationChanged',v=>callback(cleanGoogleAuthStatus(v)));}catch{return null;}}};
 }

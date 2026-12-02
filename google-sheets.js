@@ -77,12 +77,12 @@ export function createSheetsCoordinator({transport=createNativeSheetsTransport()
   const after=await observed();if(after.binding.accountKey!==b.accountKey)fail('zmieniono konto.');
   const receipt=await acknowledgeSheetsPlan(plan,after.current);await transport.confirm(after.ticket,receipt);const confirmed=await transport.binding();if([...plan.inventory,...(binding.baseline?.inventory??[])].every(r=>r.date>=plan.range.from&&r.date<=plan.range.to))acknowledgeUserMutations(intentIds,{manual:!automatic});return {saved:true,binding:confirmed};
  }
- async function automatic({identity,knownSourceHash=null,seenSources=[]}={}){
+ async function automatic({identity,knownSourceHash=null,seenSources=[],verifyRemote=false}={}){
   const b=await transport.binding();
   if(!b.initialized||!b.baseline||!b.automationEnabled||[b.accountKey,b.profileId,b.spreadsheetId].join('|')!==identity)throw Object.assign(new Error('Połącz właściwe konto i zweryfikuj punkt odniesienia.'),{code:'authorization-required'});
   const mapped=mapSheetExport(await readFull({}),{profileId:b.profileId}),sourceHash=await fingerprint({profileId:b.profileId,rows:mapped.rows});
   const intents=operationSnapshot(identity);if(intents.hold||intents.operations.some(o=>o.phase!=='committed'))throw Object.assign(new Error('Niepewna operacja lub przywrócenie danych wymaga weryfikacji.'),{code:'confirmation-required'});
-  if(sourceHash===knownSourceHash&&!b.pending&&!intents.operations.length)return {sourceHash,binding:b,noop:true};
+  if(!verifyRemote&&sourceHash===knownSourceHash&&!b.pending&&!intents.operations.length)return {sourceHash,binding:b,noop:true,checked:false};
   const observation=await recover();if([observation.binding.accountKey,observation.binding.profileId,observation.binding.spreadsheetId].join('|')!==identity)throw sheetsError({code:'authorization-required'});
   const dates=[...Object.values(mapped.rows).flatMap(rows=>rows.map(r=>r[3])),...Object.entries(observation.current.tables).filter(([n])=>n!=='Synchronizacja').flatMap(([,t])=>t.rows.map(r=>r[3])),...b.baseline.inventory.map(r=>r.date)].filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
   if(!dates.length)throw Object.assign(new Error('Pusty snapshot wymaga weryfikacji ręcznej.'),{code:'confirmation-required'});
@@ -97,7 +97,7 @@ export function createSheetsCoordinator({transport=createNativeSheetsTransport()
   const result=p.plan.noop?{binding:p.binding,noop:true}:await send(p,{automatic:true});
   if(result.cancelled)throw Object.assign(new Error('Anulowano synchronizację.'),{code:'confirmation-required'});
   if(p.plan.noop)acknowledgeUserMutations(coverage.operationIds);
-  return {...result,sourceHash:p.plan.sourceHash};
+  return {...result,sourceHash:p.plan.sourceHash,checked:true};
  }
  return {binding:()=>transport.binding(),prepareAll:exclusive(async()=>{const b=await transport.binding(),mapped=mapSheetExport(await readFull({}),{profileId:b.profileId});const dates=[...Object.values(mapped.rows).flatMap(rows=>rows.map(r=>r[3])),...(b.baseline?.inventory??[]).map(r=>r.date)].filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();if(!dates.length)throw Object.assign(new Error('Brak danych do synchronizacji.'),{code:'confirmation-required'});return prepare({from:dates[0],to:dates.at(-1)});}),setAutomation:async enabled=>{if(!enabled)return transport.setAutomation(false);return exclusive(async()=>{const state=await recover();if(!state.binding.baseline||await fingerprint(state.current)!==state.binding.baseline.stateHash)throw sheetsError({code:'remote-changed'});return transport.setAutomation(true,state.ticket);})();},create:exclusive(()=>transport.create()),prepare:exclusive(prepare),send:exclusive(send),check:exclusive(recover),automatic:exclusive(automatic)};
 }

@@ -30,9 +30,10 @@ for(const status of ['cancelled','permission-denied','expired','offline','accoun
 });
 test('native SDK is pinned, uses AuthorizationClient + drive.file only, no backend credentials or token bridge methods',async()=>{
  const plugin=await readFile('android/app/src/main/java/io/github/kubanik21crypto/benger/BengerGoogleAuthPlugin.java','utf8');
- assert.deepEqual([...plugin.matchAll(/@PluginMethod public void (\w+)/g)].map(m=>m[1]),['getStatus','connect','disconnect']);
+ assert.deepEqual([...plugin.matchAll(/@PluginMethod public void (\w+)/g)].map(m=>m[1]),['getStatus','connect','disconnect','recover','reconnect']);
  assert.match(plugin,/Identity\.getAuthorizationClient/);assert.match(plugin,/setOptOutIncludingGrantedScopes\(true\)/);assert.match(plugin,/setAccount\(selected\)/);
- assert.doesNotMatch(plugin,/requestOfflineAccess|getServerAuthCode|GoogleSignIn\.getClient|Log\.|printStackTrace|SharedPreferences|HttpURLConnection|spreadsheets|drive\.google/);
+ assert.doesNotMatch(plugin,/requestOfflineAccess|getServerAuthCode|GoogleSignIn\.getClient|Log\.|printStackTrace|HttpURLConnection|spreadsheets|drive\.google/);
  const gradle=await readFile('android/app/build.gradle','utf8');assert.match(gradle,/play-services-auth:22\.0\.0/);assert.match(gradle,/BENGER_GOOGLE_AUTH_ENABLED/);assert.match(gradle,/\?: "false"/);
  const session=await readFile('android/app/src/main/java/io/github/kubanik21crypto/benger/GoogleAuthSession.java','utf8');assert.match(session,/private (?:volatile )?String accessToken/);assert.doesNotMatch(session,/public.*[Tt]oken|SharedPreferences|System\.out|Log\./);
 });
+test('native durable recovery writes only pinned identity and consent policy, never credentials',async()=>{const plugin=await readFile('android/app/src/main/java/io/github/kubanik21crypto/benger/BengerGoogleAuthPlugin.java','utf8'),persistence=plugin.slice(plugin.indexOf('private boolean saveRecovery()'),plugin.indexOf('private void changed()'));assert.deepEqual([...persistence.matchAll(/\.put\w+\("(\w+)"/g)].map(m=>m[1]),['version','account','allowed','interaction','revokePending','failures','nextAttempt']);assert.doesNotMatch(persistence,/accessToken|nativeToken|bearer|password|serverAuthCode/);assert.match(plugin,/if\(!interactive\)\{finish\("authorization-required"\);return;\}/);assert.match(plugin,/recovery\.disable\(true\)/);const rules=await readFile('android/app/src/main/res/xml/data_extraction_rules.xml','utf8');assert.equal((rules.match(/exclude domain="sharedpref" path="\."/g)??[]).length,2);});

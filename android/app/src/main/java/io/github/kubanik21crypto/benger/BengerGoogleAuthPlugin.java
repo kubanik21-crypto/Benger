@@ -32,6 +32,17 @@ import java.util.Collections;
 @CapacitorPlugin(name="BengerGoogleAuth")
 public final class BengerGoogleAuthPlugin extends Plugin {
     private final GoogleAuthSession session = new GoogleAuthSession();
+    private final GoogleAuthRecovery recovery = new GoogleAuthRecovery();
+    private boolean interactive;
+    private boolean storageFailed;
+    private android.content.SharedPreferences recoveryPrefs() { return getContext().getSharedPreferences("benger-google-recovery-v1",Context.MODE_PRIVATE); }
+    private boolean saveRecovery() {
+        boolean ok=recoveryPrefs().edit().clear().putInt("version",1).putString("account",recovery.account).putBoolean("allowed",recovery.allowed).putBoolean("interaction",recovery.interaction).putBoolean("revokePending",recovery.revokePending).putInt("failures",recovery.failures).putLong("nextAttempt",recovery.nextAttempt).commit();
+        if(!ok){storageFailed=true;recovery.allowed=false;}
+        return ok;
+    }
+    private void changed() { if(!destroyed)notifyListeners("authorizationChanged",snapshot(null)); }
+
     private ActivityResultLauncher<Intent> picker;
     private ActivityResultLauncher<IntentSenderRequest> resolution;
     private PluginCall pending;
@@ -45,6 +56,15 @@ public final class BengerGoogleAuthPlugin extends Plugin {
     @Override public void load() {
         getActivity().runOnUiThread(() -> {
             if (destroyed) return;
+            try {
+                android.content.SharedPreferences p=recoveryPrefs();
+                String name=p.getString("account",null);
+                if(p.getInt("version",0)==1 && name!=null && !name.isEmpty() && name.length()<=320){
+                    recovery.account=name;recovery.allowed=p.getBoolean("allowed",false);recovery.interaction=p.getBoolean("interaction",false);recovery.revokePending=p.getBoolean("revokePending",false);
+                    recovery.failures=Math.max(0,Math.min(16,p.getInt("failures",0)));recovery.nextAttempt=Math.max(0,Math.min(System.currentTimeMillis()+1800000,p.getLong("nextAttempt",0)));
+                    if(recovery.revokePending)session.disconnect(name);
+                }
+            } catch(Exception ignored){storageFailed=true;recovery.allowed=false;}
             // Registry overload without LifecycleOwner supports Capacitor lazy plugin loading.
             picker = getActivity().getActivityResultRegistry().register("benger-google-account", new ActivityResultContracts.StartActivityForResult(), result -> {
                 pickerOutstanding = false;
@@ -78,9 +98,10 @@ public final class BengerGoogleAuthPlugin extends Plugin {
     private JSObject snapshot(String override) {
         long now = SystemClock.elapsedRealtime();
         String state = session.state(now);
-        if (override != null) state = override;
+        if (storageFailed) state = "recovery-storage-error";
+        else if (override != null) state = override;
         else if (!BuildConfig.BENGER_GOOGLE_AUTH_ENABLED) state = "configuration-required";
-        else if (session.pendingRevocation() != null) state = "revoke-pending";
+        else if (recovery.revokePending || session.pendingRevocation() != null) state = "revoke-pending";
         else if (pending != null || pickerOutstanding || resolutionOutstanding) state = "authorizing";
         else if (!servicesAvailable()) state = "services-unavailable";
         else if (!online()) state = "offline";
@@ -88,23 +109,29 @@ public final class BengerGoogleAuthPlugin extends Plugin {
         out.put("status", state);
         out.put("configured", BuildConfig.BENGER_GOOGLE_AUTH_ENABLED);
         out.put("connected", session.connected(now));
-        out.put("account", session.account());
+        out.put("account", session.account()!=null?session.account():recovery.account);
         out.put("revocationPending", session.pendingRevocation() != null);
         out.put("sessionExpiresAt", session.remaining(now) > 0 ? System.currentTimeMillis() + session.remaining(now) : 0);
         out.put("scope", GoogleAuthSession.SCOPE);
+        out.put("recoveryEnabled",recovery.allowed && !recovery.revokePending && !storageFailed);
+        out.put("interactionRequired",recovery.interaction);
+        out.put("recoveryAfter",recovery.nextAttempt);
         return out;
     }
     private void finish(String reason) {
         PluginCall call = pending;
         session.fail(requestGeneration, reason);
+        if(!interactive && recovery.allowed){recovery.failed(System.currentTimeMillis(), !"offline".equals(reason) && !"busy".equals(reason) && !"temporarily-unavailable".equals(reason));saveRecovery();}
         pending = null;
         selected = null;
         if (call != null) call.resolve(snapshot(reason));
+        changed();
     }
     private String errorCode(Exception error) {
         if (!online()) return "offline";
         if (error instanceof ApiException) {
             int code = ((ApiException)error).getStatusCode();
+            if(code==CommonStatusCodes.INTERNAL_ERROR || code==CommonStatusCodes.INTERRUPTED)return "temporarily-unavailable";
             if (code == CommonStatusCodes.CANCELED) return "cancelled";
             if (code == CommonStatusCodes.NETWORK_ERROR || code == CommonStatusCodes.TIMEOUT) return "offline";
             if (code == CommonStatusCodes.DEVELOPER_ERROR) return "configuration-required";
@@ -125,6 +152,7 @@ public final class BengerGoogleAuthPlugin extends Plugin {
                 .addOnSuccessListener(result -> {
                     if (destroyed || pending == null || !session.isCurrent(generation)) return;
                     if (result.hasResolution()) {
+                        if(!interactive){finish("authorization-required");return;}
                         if (result.getPendingIntent() == null || resolution == null) { finish("authorization-required"); return; }
                         try { resolutionOutstanding = true; resolution.launch(new IntentSenderRequest.Builder(result.getPendingIntent().getIntentSender()).build()); }
                         catch (Exception ignored) { resolutionOutstanding = false; finish("authorization-required"); }
@@ -148,20 +176,28 @@ public final class BengerGoogleAuthPlugin extends Plugin {
                 catch (Exception ignored) { ttl = GoogleAuthSession.MAX_SESSION_MS; }
             }
             if (!session.grant(generation, selected.name, result.getAccessToken(), true, SystemClock.elapsedRealtime(), ttl)) { finish("permission-denied"); return; }
+            recovery.granted(selected.name);
+            recovery.nextAttempt=System.currentTimeMillis()+60000;
+            if(!saveRecovery()){finish("recovery-storage-error");return;}
             PluginCall call = pending;
             pending = null;
             selected = null;
             call.resolve(snapshot(null));
+            changed();
         } catch (Exception ignored) { finish("authorization-required"); }
     }
     @PluginMethod public void getStatus(PluginCall call) { getActivity().runOnUiThread(() -> call.resolve(snapshot(null))); }
     @PluginMethod public void connect(PluginCall call) {
         getActivity().runOnUiThread(() -> {
+            if (storageFailed) { call.resolve(snapshot("recovery-storage-error")); return; }
             if (!BuildConfig.BENGER_GOOGLE_AUTH_ENABLED) { call.resolve(snapshot("configuration-required")); return; }
             if (BengerGoogleSheetsPlugin.busy() || pending != null || revoking || pickerOutstanding || resolutionOutstanding) { call.resolve(snapshot("busy")); return; }
             if (session.pendingRevocation() != null) { call.resolve(snapshot("revoke-pending")); return; }
             if (!online()) { call.resolve(snapshot("offline")); return; }
             if (!servicesAvailable()) { call.resolve(snapshot("services-unavailable")); return; }
+            recovery.disable(false); // Durable fence before an explicit account switch, even if cancelled.
+            if(!saveRecovery()){call.resolve(snapshot("recovery-storage-error"));return;}
+            interactive=true;
             pending = call;
             requestGeneration = session.begin(); // Switching/cancelling never silently restores previous credentials.
             try {
@@ -174,11 +210,13 @@ public final class BengerGoogleAuthPlugin extends Plugin {
     @PluginMethod public void disconnect(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             if (BengerGoogleSheetsPlugin.busy() || revoking || pending != null || pickerOutstanding || resolutionOutstanding) { call.resolve(snapshot("busy")); return; }
-            String selectedName = selected == null ? null : selected.name;
+            String selectedName = selected == null ? recovery.account : selected.name;
+            recovery.disable(true);
+            saveRecovery(); // A failed fence remains visible; never silently claims durable disconnect.
             PluginCall old = pending;
             pending = null;
             selected = null;
-            session.disconnect(selectedName); // Local token is discarded BEFORE any network operation.
+            session.disconnect(selectedName); changed(); // Local token is discarded BEFORE any network operation.
             if (old != null) old.resolve(snapshot("cancelled"));
             String account = session.pendingRevocation();
             if (account == null) { call.resolve(snapshot("disconnected")); return; }
@@ -191,11 +229,31 @@ public final class BengerGoogleAuthPlugin extends Plugin {
                         revoking = false;
                         if (destroyed) return;
                         session.revoked(account);
+                        recovery.revokePending=false;recovery.account=null;saveRecovery();changed();
                         call.resolve(snapshot("disconnected"));
                     })
                     .addOnFailureListener(error -> { revoking = false; if (!destroyed) call.resolve(snapshot("revoke-pending")); })
                     .addOnCanceledListener(() -> { revoking = false; if (!destroyed) call.resolve(snapshot("revoke-pending")); });
             } catch (Exception ignored) { revoking = false; call.resolve(snapshot("revoke-pending")); }
+        });
+    }
+    @PluginMethod public void recover(PluginCall call) { recover(call,false); }
+    @PluginMethod public void reconnect(PluginCall call) { recover(call,true); }
+    private void recover(PluginCall call,boolean userAction) {
+        getActivity().runOnUiThread(()->{
+            if(!BuildConfig.BENGER_GOOGLE_AUTH_ENABLED){call.resolve(snapshot("configuration-required"));return;}
+            if(storageFailed){call.resolve(snapshot("recovery-storage-error"));return;}
+            if(pending!=null || revoking || pickerOutstanding || resolutionOutstanding || BengerGoogleSheetsPlugin.busy()){call.resolve(snapshot("busy"));return;}
+            if(recovery.revokePending || session.pendingRevocation()!=null){call.resolve(snapshot("revoke-pending"));return;}
+            if(session.connected(SystemClock.elapsedRealtime())){call.resolve(snapshot(null));return;}
+            if(userAction && recovery.account==null){connect(call);return;}
+            if(!userAction && !recovery.canRecover(System.currentTimeMillis())){call.resolve(snapshot(recovery.interaction?"authorization-required":null));return;}
+            if(!online()){call.resolve(snapshot("offline"));return;}
+            if(!servicesAvailable()){call.resolve(snapshot("services-unavailable"));return;}
+            if(recovery.account==null){call.resolve(snapshot("disconnected"));return;}
+            recovery.attempt(System.currentTimeMillis());if(!saveRecovery()){call.resolve(snapshot("recovery-storage-error"));return;}
+            interactive=userAction;selected=new Account(recovery.account,"com.google");pending=call;requestGeneration=session.begin();long generation=requestGeneration;authorize(generation);
+            if(!userAction)new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{if(!destroyed&&pending!=null&&session.isCurrent(generation)&&!interactive)finish("temporarily-unavailable");},30000);
         });
     }
     static final class SheetLease {
@@ -206,13 +264,13 @@ public final class BengerGoogleAuthPlugin extends Plugin {
     }
     SheetLease sheetLease() {
         long now=SystemClock.elapsedRealtime();
-        if(!BuildConfig.BENGER_GOOGLE_AUTH_ENABLED||destroyed||pending!=null||revoking||!session.connected(now))return null;
+        if(!BuildConfig.BENGER_GOOGLE_AUTH_ENABLED||storageFailed||destroyed||pending!=null||revoking||!session.connected(now))return null;
         return new SheetLease(session.account(),session.nativeToken(now),session.generation());
     }
-    boolean leaseCurrent(SheetLease lease){return !destroyed&&lease!=null&&session.isCurrent(lease.generation)&&session.connected(SystemClock.elapsedRealtime())&&lease.account.equals(session.account());}
+    boolean leaseCurrent(SheetLease lease){return !storageFailed&&!destroyed&&lease!=null&&session.isCurrent(lease.generation)&&session.connected(SystemClock.elapsedRealtime())&&lease.account.equals(session.account());}
     void invalidateSheetToken(SheetLease lease){
         if(leaseCurrent(lease)){
-            session.invalidateToken();
+            session.invalidateToken(); changed();
             try{client().clearToken(com.google.android.gms.auth.api.identity.ClearTokenRequest.builder().setToken(lease.bearer).build()).addOnFailureListener(ignored->{});}catch(Exception ignored){}
         }
     }
