@@ -128,7 +128,14 @@ jobs:
           BENGER_PREVIOUS_VERSION_CODE: '28663084'
           BENGER_PICKER_API_KEY: ${{ secrets.BENGER_PICKER_API_KEY }}
         run: |
-          node scripts/android/build-unsigned-picker-apk.mjs "$RUNNER_TEMP/benger-picker-apk"
+          set +e
+          node scripts/android/build-unsigned-picker-apk.mjs "$RUNNER_TEMP/benger-picker-apk" 2>&1 | tee "$RUNNER_TEMP/benger-picker-build.log"
+          build_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$build_status" -ne 0 ]; then
+            node scripts/android/safe-build-diagnostic.mjs "$RUNNER_TEMP/benger-picker-build.log" "$GITHUB_STEP_SUMMARY"
+            exit "$build_status"
+          fi
           cd android
           ./gradlew --no-daemon --console=plain :app:testDebugUnitTest
       - name: UNSIGNED artifact for local signing — DO NOT INSTALL
