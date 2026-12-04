@@ -1,3 +1,4 @@
+import {syncCenter} from './sync-center-runtime.js';
 import {operationSnapshot,acknowledgeUserMutations,readIntents} from './sync-intents.js';
 import {proveUserChanges} from './sync-intent-proof.js';
 import {isAndroidNative,getNativePlugin} from './native-platform.js';
@@ -56,7 +57,7 @@ export function createSheetsCoordinator({transport=createNativeSheetsTransport()
   const hash=await fingerprint(state.current),status=state.current.tables.Synchronizacja.rows.map(r=>rowObject('Synchronizacja',r)).find(r=>r.profileId===state.binding.profileId);
   if(hash!==pending.targetHash||status?.operationId!==pending.operationId||pending.profileId!==state.binding.profileId||pending.deviceId!==state.binding.deviceId)throw sheetsError({code:'pending-operation'});
   const receipt={schemaVersion:1,spreadsheetId:state.binding.spreadsheetId,profileId:state.binding.profileId,deviceId:state.binding.deviceId,stateHash:hash,inventory:pending.inventory};
-  await transport.confirm(state.ticket,receipt);return observed();
+  await transport.confirm(state.ticket,receipt);syncCenter.completed('export',{outcome:'saved',count:null});return observed();
  }
  async function prepare(range,{deletionDigest=null,impactDigest=null,provenLostKeys=[],observation=null}={}){
   const fullExport=await readFull({}),state=observation??await recover(),b=state.binding;
@@ -73,9 +74,9 @@ export function createSheetsCoordinator({transport=createNativeSheetsTransport()
   if(prepared.alreadyApplied){if(b.baseline?.stateHash===plan.targetHash)return {saved:true,binding:b};throw sheetsError({code:'pending-operation'});}
   const latest=mapSheetExport(await readFull({}),{profileId:plan.profileId});if(await fingerprint({profileId:plan.profileId,rows:latest.rows})!==plan.sourceHash)throw Object.assign(new Error('Dane lokalne zmieniły się podczas odczytu arkusza.'),{code:'source-changed'});
   const journal={schemaVersion:1,operationId:plan.operationId,targetHash:plan.targetHash,baseHash:plan.baseHash,profileId:plan.profileId,deviceId:plan.deviceId,range:plan.range,inventory:plan.inventory,...(automatic&&preview.intentProof?.length?{authorizedDeletes:preview.intentProof}: {})};
-  const result=await transport.write({ticket:state.ticket,body:prepared.body,journal,automatic});if(result.cancelled)return {cancelled:true};
+  syncCenter.guard('export');const result=await transport.write({ticket:state.ticket,body:prepared.body,journal,automatic});if(result.cancelled)return {cancelled:true};
   const after=await observed();if(after.binding.accountKey!==b.accountKey)fail('zmieniono konto.');
-  const receipt=await acknowledgeSheetsPlan(plan,after.current);await transport.confirm(after.ticket,receipt);const confirmed=await transport.binding();if([...plan.inventory,...(binding.baseline?.inventory??[])].every(r=>r.date>=plan.range.from&&r.date<=plan.range.to))acknowledgeUserMutations(intentIds,{manual:!automatic});return {saved:true,binding:confirmed};
+  const receipt=await acknowledgeSheetsPlan(plan,after.current);await transport.confirm(after.ticket,receipt);const confirmed=await transport.binding();syncCenter.completed('export',{outcome:'saved',count:Object.values(plan.changes).reduce((n,c)=>n+c.added.length+c.updated.length+c.deleted.length,0)});if([...plan.inventory,...(binding.baseline?.inventory??[])].every(r=>r.date>=plan.range.from&&r.date<=plan.range.to))acknowledgeUserMutations(intentIds,{manual:!automatic});return {saved:true,binding:confirmed};
  }
  async function automatic({identity,knownSourceHash=null,seenSources=[],verifyRemote=false}={}){
   const b=await transport.binding();

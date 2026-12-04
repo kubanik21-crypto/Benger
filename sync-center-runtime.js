@@ -1,0 +1,16 @@
+import {projectSyncCenter,SYNC_LANES} from './sync-center-model.js';
+export const syncResource=id=>['recipes','meal'].includes(id)?'food':id;
+export function createSyncCenterRuntime(){
+ const operations=new Set(),recent=[];
+ const owners={},services=new Map(),listeners=new Set(),locks=new Set(),idle=new Map(),contexts=new Map();let online=globalThis.navigator?.onLine!==false,auth=null,epoch=0,running=false,summary=[];
+ const snapshot=()=>projectSyncCenter({auth,owners,running,summary,online});
+ const publish=()=>{const s=snapshot();for(const f of listeners)f(s);};
+ function update(id,patch){if(patch.verified===true&&!patch.state?.running&&!patch.state?.busy&&!patch.state?.reviewing)patch={...patch,error:null};owners[id]={...owners[id],...patch};publish();}
+ function setAuth(value){if(auth&&auth.connected!==value.connected){const e={lane:'auth',outcome:value.connected?'checked':(!value.recoveryEnabled&&!value.interactionRequired?'disconnected':'blocked'),time:Date.now(),code:value.connected||!value.recoveryEnabled&&!value.interactionRequired?null:'authorization-required'};if(operations.size)for(const f of operations)f(e);else recent.push(e);}
+ if(auth?.account!==value.account||auth?.connected!==value.connected){epoch++;for(const o of Object.values(owners))o.verified=false;}auth={...value};publish();}
+ function enter(id){const resource=syncResource(id);if(locks.has(resource))return null;locks.add(resource);let done=false;return()=>{if(done)return;done=true;locks.delete(resource);const callbacks=idle.get(resource);idle.delete(resource);for(const cb of callbacks??[])queueMicrotask(cb);};}
+ function whenIdle(id,fn){const resource=syncResource(id);if(!locks.has(resource)){queueMicrotask(fn);return()=>{};}let set=idle.get(resource);if(!set)idle.set(resource,set=new Set());set.add(fn);return()=>set.delete(fn);}
+ function guard(id){const c=contexts.get(id);if(c&&(c.signal.aborted||c.epoch!==epoch))throw Object.assign(Error('Operacja przerwana lub konto zmienione.'),{code:'cancelled'});}
+ return{setOnline(value){online=!!value;publish();},completed(lane,event){const e={lane,...event,time:Date.now()};if(e.outcome==='imported'){owners[lane]={...owners[lane],lastImport:e.time};publish();}if(operations.size)for(const f of operations)f(e);else{recent.push(e);if(recent.length>200)recent.shift();}},onOperation(fn){operations.add(fn);for(const e of recent.splice(0))fn(e);return()=>operations.delete(fn);},snapshot,update,setAuth,guard,enter,whenIdle,getEpoch:()=>epoch,isBusy:id=>locks.has(syncResource(id)),register(id,service){services.set(id,service);publish();return()=>services.delete(id);},service:id=>services.get(id),subscribe(fn){listeners.add(fn);fn(snapshot());return()=>listeners.delete(fn);},begin(){running=true;locks.add('batch');summary=[];publish();},finish(results){summary=results;running=false;locks.delete('batch');const callbacks=idle.get('batch');idle.delete('batch');publish();for(const cb of callbacks??[])queueMicrotask(cb);},context(id,signal){const c={signal,epoch};contexts.set(id,c);return()=>{if(contexts.get(id)===c)contexts.delete(id);};},invalidate(id){if(owners[id])owners[id].verified=false;publish();},decisions:()=>snapshot().decisions};
+}
+export const syncCenter=createSyncCenterRuntime();

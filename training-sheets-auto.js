@@ -25,6 +25,7 @@ export function createTrainingSheetsAuto({service,local,now=Date.now,visible=()=
    if(automatic){state.lastAttempt=now();state.nextAttempt=now()+TRAINING_CHECK_INTERVAL;if(!persist())return null;}
    try{
     const result=await service.check({automatic,forcePrepare:manual,beforePrepare:()=>!automatic||active()&&!isReviewing()&&epoch===token,beforeRead:binding=>{if(!automatic)return;if(trainingSourceIdentity(binding)!==state.identity)throw Object.assign(Error('Konto lub źródło zmieniło się. Włącz automatykę ponownie dla wybranego źródła.'),{code:'training-source-changed'});if(!permitted(binding,token))throw Object.assign(Error('Automatyzacja została wstrzymana.'),{code:'training-auto-paused'});},canApply:binding=>automatic&&permitted(binding,token)});
+    if(result?.deferred){state.nextAttempt=now()+60000;persist();return result;}
     if(automatic&&epoch===token&&state.enabled){if(result?.status==='publication-error')throw Object.assign(Error('Publikacja wymaga poprawy.'),{code:'publication-invalid'});state.failures=0;state.error=null;state.lastSuccess=now();state.nextAttempt=now()+TRAINING_CHECK_INTERVAL;waitingAuth=false;persist();}
     return result;
    }catch(e){

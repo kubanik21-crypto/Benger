@@ -1,3 +1,4 @@
+import {syncCenter} from './sync-center-runtime.js';
 import {NUTRITION_STORAGE_KEY} from './app-storage.js';
 export const AUTO_SYNC_KEY=`${NUTRITION_STORAGE_KEY}.sheets-auto.v1`;
 export const AUTO_MESSAGES={disabled:'Automatyczna synchronizacja wyłączona.',pending:'Oczekujące zmiany.',syncing:'Synchronizacja w toku.',current:'Wszystkie dane aktualne.',offline:'Oczekiwanie na internet.',authorization:'Wymagana ponowna autoryzacja lub właściwe konto Google.',confirmation:'Wymagane potwierdzenie zmian w podglądzie ręcznym.',conflict:'Synchronizacja wstrzymana. Zweryfikuj arkusz i dane lokalne.',retry:'Błąd synchronizacji. Zaplanowano kontrolowane ponowienie.',storage:'Brak trwałego zapisu kolejki. Synchronizacja wstrzymana.',restore:'Import backupu wstrzymał automatyzację. Zweryfikuj historię ręcznie.'};
@@ -24,18 +25,19 @@ export function createAutoSync({coordinator,local=globalThis.localStorage,now=Da
   stop();if(disposed||running||!state.enabled||state.paused||!durable)return;
   if(!visible()){schedule();return;}
   if(!online()){if(state.status!=='offline'){state.status='offline';persist();}return;}
-  running=true;const revision=state.revision,verification=verificationEpoch;state.dirty=true;state.status='syncing';if(!persist()){running=false;return;}
+  const release=syncCenter.enter('export');if(!release){state.nextAttempt=now()+60000;schedule(60000);return;}
+  running=true;const revision=state.revision,verification=verificationEpoch;state.dirty=true;state.status='syncing';if(!persist()){running=false;release();return;}
   try{const result=await coordinator.automatic({identity:state.identity,knownSourceHash:state.sourceHash,seenSources:state.seenSources,verifyRemote:force||verifiedEpoch!==verification});
-   verifiedEpoch=verification;
+   verifiedEpoch=verification;if(result.noop&&result.checked!==false)syncCenter.completed('export',{outcome:'checked',count:0});
    if(state.sourceHash&&state.sourceHash!==result.sourceHash)state.seenSources=[...new Set([...state.seenSources,state.sourceHash])].slice(-64);
    if(result.noop&&result.checked!==false)state.lastCheck=now();if(Number.isFinite(result.binding?.lastSuccess))state.lastWrite=Math.max(state.lastWrite,result.binding.lastSuccess);else if(result.saved)state.lastWrite=now();
    state.sourceHash=result.sourceHash;state.dirty=revision!==state.revision||verification!==verificationEpoch||state.paused;state.lastSuccess=result.binding?.lastSuccess??state.lastSuccess;state.attempts=0;state.nextAttempt=0;
-   if(!state.paused)state.status=state.enabled?(state.dirty?'pending':'current'):'disabled';persist();
-  }catch(error){const code=error?.code;
+   if(!state.paused)state.status=state.enabled?(state.dirty?'pending':'current'):'disabled';persist();return result;
+  }catch(error){const code=error?.code;syncCenter.completed('export',{outcome:'failed',code:code??'operation-error',count:null});
    if(!state.paused){if(code==='source-changed'){state.status='pending';state.nextAttempt=now()+delay;}else if((['offline','api-error','quota','busy'].includes(code)||code==='pending-operation'&&state.attempts<3)){state.attempts=Math.min(state.attempts+1,16);state.nextAttempt=now()+Math.min(60000*2**(state.attempts-1),30*60000);state.status=code==='offline'?'offline':'retry';}
     else{state.status=code==='authorization-required'?'authorization':code==='confirmation-required'?'confirmation':'conflict';state.paused=true;if(code!=='authorization-required')state.hold='verification';}}
    if(!state.enabled)state.status='disabled';persist();
-  }finally{running=false;if(state.dirty)schedule(Math.max(0,(state.debounceUntil??0)-now()));}
+  }finally{running=false;release();if(state.dirty)schedule(Math.max(0,(state.debounceUntil??0)-now()));}
  }
  function resume(event){if(disposed||event?.type==='benger:google-auth-state'&&event.detail?.connected===false)return;verificationEpoch++;state.dirty=true;if(state.enabled&&!['restore','storage'].includes(state.status)){if(state.status==='authorization'){state.paused=false;state.nextAttempt=0;}if(state.status==='offline')state.nextAttempt=0;if(!state.paused){state.status='pending';persist();schedule(0);}}}
  function pauseRestore(){stop();state.revision++;state.paused=true;state.hold='restore';state.dirty=true;state.status='restore';persist();}

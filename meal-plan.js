@@ -18,7 +18,7 @@ export function validateMealPlanState(value){
 const cleanContent=r=>{const{importInfo,createdAt,updatedAt,version,...content}=r;return content;};
 export async function resolveMeal(planMeal,state){
  const ref=planMeal.recipe,id=await importUuid('recipe-package',ref.namespace,ref.id),candidates=[...state.recipes,...state.recipeHistory].map(r=>r.recipe).filter(r=>r.id===id&&r.importInfo?.namespace===ref.namespace&&r.importInfo.externalId===ref.id&&r.importInfo.externalVersion===ref.version);
- if(!candidates.length)fail('Brak wymaganej wersji przepisu. Najpierw zaimportuj przepisy.');
+ if(!candidates.length)throw Object.assign(Error('Brak wymaganej wersji przepisu. Najpierw zaimportuj przepisy.'),{code:'recipe-missing'});
  const checked=[];for(const r of candidates)if(await importHash(cleanContent(r))===r.importInfo.localHash)checked.push(r);
  if(!checked.length)fail('Przepis został zmieniony lokalnie. Wymagane uzgodnienie wersji.');
  let variant=null;
