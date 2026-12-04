@@ -1,3 +1,4 @@
+import {syncCenter} from './sync-center-runtime.js';
 import {isAndroidNative} from './native-platform.js';
 import {createTrainingSheets} from './training-sheets.js';
 import {createTrainingSheetsAuto} from './training-sheets-auto.js';
@@ -16,7 +17,7 @@ export function createTrainingSheetsUI({repository,review,native=isAndroidNative
  const technical=node('details');technical.append(node('summary','Szczegóły techniczne'),node('p','BENGER_TRAINING_PLANS · training-plan v1 · drive.file. Sprawdzanie co 30 minut przy aktywnej aplikacji. Dzisiejsze jednostki, wycofania i konflikty wymagają podglądu. Brak działania po zamknięciu aplikacji.'),node('small','Backup v10 zawiera plany. Benger 1.0.24 nie odczytuje v10.'));
  advanced.append(source,pick,unlink,label,autoState,localActions,technical);root.append(advanced);let acting=false,auto=null;
  function render(s){
-  const a=auto?.snapshot();status.textContent=messages[s.status]??messages.error;last.textContent=`Ostatnie sprawdzenie: ${s.lastCheck?new Date(s.lastCheck).toLocaleString('pl-PL'):'brak'}.`;source.textContent=s.binding?.linked?s.binding.name:'Osobne źródło: Benger – Training Plans';
+  const a=auto?.snapshot();syncCenter.update('training',{state:s,auto:a??{},verified:s.verified===true});status.textContent=messages[s.status]??messages.error;last.textContent=`Ostatnie sprawdzenie: ${s.lastCheck?new Date(s.lastCheck).toLocaleString('pl-PL'):'brak'}.`;source.textContent=s.binding?.linked?s.binding.name:'Osobne źródło: Benger – Training Plans';
   pick.textContent=s.binding?.linked?'Zmień źródło':'Połącz z Google Sheets';for(const b of[pick,check,unlink])b.disabled=acting||s.busy||s.reviewing;check.disabled||=!s.binding?.linked;unlink.hidden=!s.binding?.linked;
   toggle.checked=!!a?.enabled;toggle.disabled=!!s.reviewing||acting&&!a?.enabled;autoState.textContent=a?.message??(a?.enabled?(a.waitingAuth?'Automatyzacja czeka na konto Google.':a.error?'Oczekiwanie na kontrolowaną ponowną próbę.':'Automatyzacja włączona — tylko podczas korzystania z aplikacji.'):'Automatyzacja wyłączona. Import ręczny pozostaje dostępny.');
   notice.replaceChildren();for(const message of s.issues)notice.append(node('p',message));
@@ -26,5 +27,5 @@ export function createTrainingSheetsUI({repository,review,native=isAndroidNative
  async function act(fn){if(acting)return;acting=true;render(service.snapshot());let error=null;try{await fn();}catch(e){error=e.message;}finally{acting=false;render(service.snapshot());if(error)status.textContent=error;}}
  pick.onclick=()=>void act(async()=>{auto.pause();try{const result=await service.bind();if(!result.cancelled)await auto.setEnabled(false);}finally{auto.resume();}});unlink.onclick=()=>void act(async()=>{await auto.setEnabled(false);await service.unlink();});check.onclick=()=>void act(()=>auto.manualCheck());
  toggle.onchange=()=>{if(!toggle.checked){void auto.setEnabled(false).then(()=>render(service.snapshot()));}else void act(()=>auto.setEnabled(true));};
- void auto.start();render(service.snapshot());return{mount:(parent,{localActions:buttons=[]}={})=>{localActions.replaceChildren(...buttons);parent.append(root);},service,auto};
+ syncCenter.register('training',{check:()=>auto.manualCheck(),setAuto:v=>auto.setEnabled(v),element:root,review:id=>service.open(id)});void auto.start();render(service.snapshot());return{mount:(parent,{localActions:buttons=[]}={})=>{localActions.replaceChildren(...buttons);(document.getElementById('sync-card-training-controls')??parent).append(root);},service,auto};
 }

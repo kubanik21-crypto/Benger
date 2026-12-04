@@ -24,7 +24,7 @@ export async function startStaticHost(prefix, previewBuild = false, productionBu
     else for (const name of STATIC_ASSETS) { await mkdir(dirname(join(directory, name)), { recursive: true }); await copyFile(new URL(name, ROOT_URL), join(directory, name)); }
     const ocrFiles=nativeOcr?(await readdir(new URL('../vendor/ocr/',import.meta.url))).map(name=>'vendor/ocr/'+name):[];
     if(nativeOcr)await cp(new URL('../vendor/ocr/',import.meta.url),join(directory,'vendor/ocr'),{recursive:true});
-    const types = { js: 'text/javascript', css: 'text/css', html: 'text/html', txt: 'text/plain', json: 'application/json', png: 'image/png', webmanifest: 'application/manifest+json' };
+    const types = { js: 'text/javascript', css: 'text/css', html: 'text/html', txt: 'text/plain', json: 'application/json', png: 'image/png', svg: 'image/svg+xml', webmanifest: 'application/manifest+json' };
     server = createHttpServer(async (request, response) => {
       const pathname = new URL(request.url, 'http://localhost').pathname;
       if (prefix !== '/' && pathname === prefix.slice(0, -1)) {

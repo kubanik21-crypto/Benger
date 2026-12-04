@@ -1,3 +1,4 @@
+import {initSyncCenterUI} from './sync-center-ui.js';
 import {initGoogleConnectionUI} from './google-connection-ui.js';
 import {initViewportDiagnostics} from './viewport-diagnostics.js';
 import {initDailyShell} from './daily-shell.js';
@@ -480,6 +481,7 @@ initSyncExportUi({beforeRead:beforeDataRead});
 initMealPlanUi({readEntries:()=>nutritionEntries,updateEntries:updateNutritionEntries,readDate:readDiaryDate,renderActual:createNutritionArticle,editEntry:openEntryEditor});
 
 initMoreShell();
+initSyncCenterUI();
 initViewportDiagnostics();
 
 initDailyShell({readEntries:()=>nutritionEntries,readDate:readDiaryDate});

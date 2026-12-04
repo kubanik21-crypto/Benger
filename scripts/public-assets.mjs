@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 // Jawna lista publikacji: bez serwera, testów, fixture, .git i konfiguracji.
 export const PUBLIC_ASSETS = [
+  'sync-center-ui.js','sync-center-runtime.js','sync-center-model.js','sync-center-coordinator.js','sync-history.js','vendor/sync-icons/journal-text.svg','vendor/sync-icons/calendar-week.svg','vendor/sync-icons/activity.svg','vendor/sync-icons/cloud-arrow-up.svg','vendor/sync-icons/arrow-repeat.svg','vendor/sync-icons/exclamation-triangle.svg','vendor/sync-icons/LICENSE.txt',
   'training-plan-auto-policy.js','training-sheets-auto.js','training-sheets-contract.js','training-sheets.js','training-sheets-ui.js','training-plan-ui.js','training-plan-format.js','training-plan-schema.js','training-plan-state.js','viewport-diagnostics.js','recipe-sheets-contract.js','recipe-sheets-import.js','recipe-sheets-ui.js','recipe-import-format.js','recipe-file-import.js','recipe-file-import-ui.js',
   'sync-export.js','sync-export-ui.js','sheets-mapper.js','sheets-reconcile.js','sheets-plan-ui.js','google-auth-recovery.js','google-connection-ui.js','google-auth.js','google-auth-ui.js','google-sheets.js','google-sheets-ui.js','sheets-auto.js',
   'recipe-ocr-regions.js','recipe-ocr-crop.js',
