@@ -9,6 +9,16 @@ test('Android meal plan preview, atomic import, consume once, portion, undo, ski
  await p.evaluate("document.querySelector('#meal-plan-day article input').value='2';document.querySelector('#meal-plan-day article input').dispatchEvent(new Event('input'));const b=[...document.querySelectorAll('#meal-plan-day article button')].find(b=>b.textContent==='Potwierdź spożycie');b.click();b.click()");
  await wait(p,"JSON.parse(localStorage.getItem(window.planKey)??'[]').length===1");assert.equal(await p.evaluate("JSON.parse(localStorage.getItem(window.planKey))[0].nutrition.kcal"),200);
  await wait(p,"document.querySelector('#meal-plan-day').textContent.includes('Spożyte: 2')");
+ // B-FOOD-01: ingredient changes matter even when the displayed serving is unchanged.
+ const consumedBefore=await p.evaluate("localStorage.getItem(planKey)");
+ await p.evaluate("(async()=>{const{resizeDiaryEntry}=await import('./diary-quantity.js');const rows=JSON.parse(localStorage.getItem(planKey));rows[0]=resizeDiaryEntry(rows[0],1);localStorage.setItem(planKey,JSON.stringify(rows));window.dispatchEvent(new Event('benger:nutrition-changed'));})()");
+ await wait(p,"document.querySelector('#meal-plan-day .meal-status').textContent==='Spożyty'");
+ await p.evaluate("(async()=>{const{editConsumedIngredients,resizeIngredient}=await import('./recipe-execution.js');const rows=JSON.parse(localStorage.getItem(planKey)),i=rows[0].mealSnapshot.ingredients[0];Object.assign(rows[0],editConsumedIngredients(rows[0],[resizeIngredient(i,i.amount+10)]));localStorage.setItem(planKey,JSON.stringify(rows));window.dispatchEvent(new Event('benger:nutrition-changed'));})()");
+ await wait(p,"document.querySelector('#meal-plan-day .meal-status').textContent==='Spożyty · zmieniony względem planu'");
+ await p.evaluate("(()=>{const rows=JSON.parse(localStorage.getItem(planKey));delete rows[0].mealSnapshot;localStorage.setItem(planKey,JSON.stringify(rows));window.dispatchEvent(new Event('benger:nutrition-changed'));})()");
+ await wait(p,"document.querySelector('#meal-plan-day .meal-status').textContent==='Spożyty · zgodność z planem nieustalona'");
+ await p.evaluate(`(async()=>{localStorage.setItem(planKey,${JSON.stringify(consumedBefore)});await planUi.renderDay();})()`);
+
  await p.evaluate("[...document.querySelectorAll('#meal-plan-day button')].find(b=>b.textContent==='Cofnij potwierdzenie').click()");await wait(p,"JSON.parse(localStorage.getItem(window.planKey)).length===0");
  await wait(p,"document.querySelector('#meal-plan-day').dataset.busy==='false'&&[...document.querySelectorAll('#meal-plan-day button')].some(b=>b.textContent==='Pomiń posiłek')");await p.evaluate("[...document.querySelectorAll('#meal-plan-day button')].find(b=>b.textContent==='Pomiń posiłek').click()");await wait(p,"document.querySelector('#meal-plan-day').dataset.busy==='false'&&document.querySelector('#meal-plan-day').textContent.includes('Posiłek pominięty')");assert.equal(await p.evaluate("JSON.parse(localStorage.getItem(window.planKey)).length"),0);
  await p.evaluate("[...document.querySelectorAll('#meal-plan-day button')].find(b=>b.textContent==='Cofnij pominięcie').click()");await wait(p,"document.querySelector('#meal-plan-day').dataset.busy==='false'&&!document.querySelector('#meal-plan-day').textContent.includes('Posiłek pominięty')");

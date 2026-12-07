@@ -19,6 +19,7 @@ import { validDiaryEntry,copyDiaryEntry } from './diary-entry.js';
 import {parseDiaryAmount,resizeDiaryEntry} from './diary-quantity.js';
 import {createRecipeRepository} from './recipe-repository.js';
 import {initRecipeDiary} from './recipe-diary-ui.js';
+import {openConsumedIngredientEditor} from './recipe-execution-ui.js';
 import {storageErrorMessage,initStorageHealth} from './storage-health.js';
 import { initNavigation, navigate } from './navigation.js';
 import { initRecipes } from './recipe-ui.js';
@@ -230,6 +231,12 @@ function createPortionArticle(entry) {
 function createNutritionArticle(entry) {
   const article = createPortionArticle(entry);
   article.dataset.entryId = entry.id;
+  if(entry.kind==='RECIPE'){
+    const detail=[...article.querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent==='Rzeczywista porcja i składniki');
+    if(entry.mealSnapshot){const editIngredients=document.createElement('button');editIngredients.type='button';editIngredients.className='button-secondary edit-ingredients';editIngredients.textContent='Edytuj składniki';editIngredients.onclick=()=>openConsumedIngredientEditor({entry,repository:productRepository,onSave:(original,next)=>{const saved=updateNutritionEntries(current=>{const latest=current.find(r=>r.id===original.id);if(!latest)throw Error('Wpis został usunięty. Zamknij edycję.');if(JSON.stringify(copyDiaryEntry(latest))!==JSON.stringify(original))throw Error('Wpis zmieniono w innej karcie. Otwórz edycję ponownie.');return current.map(r=>r.id===original.id?next:r);});if(!saved)throw Error($('nutrition-storage-message').textContent||'Nie zapisano zmiany.');$('diary-message').textContent='Zmieniono składniki spożytego posiłku.';}});detail.append(editIngredients);}
+    else{const legacy=document.createElement('p');legacy.className='fine';legacy.textContent='Brak archiwalnego składu. Możesz zmienić ilość całej porcji; nie odtwarzamy składników z aktualnego przepisu.';article.append(legacy);}
+  }
+
   const remove = document.createElement('button');
   remove.type = 'button';
   remove.className = 'button-secondary remove-entry';

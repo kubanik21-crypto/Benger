@@ -65,3 +65,28 @@ export function validateMealSnapshot(snapshot,row){
  if(!recipe.nutrition.complete||!['kcal','protein','fat','carbs'].every(k=>Math.abs(recipe.nutrition.total[k]-row.nutrition[k])<=1e-7*Math.max(1,row.nutrition[k])))fail();
  return {version:1,ingredients:recipe.ingredients,variantId:snapshot.variantId,variantName:snapshot.variantName,consumedServings:snapshot.consumedServings};
 }
+
+// Edit one already consumed snapshot. Never consult a live recipe or product.
+export function editConsumedIngredients(row, ingredients){
+ if(!row?.mealSnapshot)throw new Error('Brak archiwalnego składu tego posiłku. Możesz zmienić wielkość całej porcji.');
+ validateMealSnapshot(row.mealSnapshot,row);
+ const nutrition=calculateRecipeNutrition(ingredients);
+ if(!nutrition.complete)throw new Error('Uzupełnij wartości odżywcze składników przed zapisaniem.');
+ const mealSnapshot=validateMealSnapshot({...clone(row.mealSnapshot),ingredients:clone(ingredients)},{...row,nutrition:nutrition.total});
+ return {nutrition:clone(nutrition.total),mealSnapshot};
+}
+export const massStateLabel=state=>({raw:'Surowy / suchy',cooked:'Ugotowany',unspecified:'Stan nieokreślony'})[state]??'Stan nieokreślony';
+// Exact, conservative presentation aliases only. Original identity/name is never rewritten.
+export function ingredientDisplayName(i){
+ const names={'Pasta, dry, enriched':'Makaron (suchy)','Rice, white, long-grain, regular, raw, enriched':'Ryż biały długoziarnisty (suchy)','Rice, white, long-grain, regular, enriched, cooked':'Ryż biały długoziarnisty (ugotowany)'};
+ return i.source==='usda'&&Object.hasOwn(names,i.productName)?names[i.productName]:i.productName??i.query;
+}
+const closeNumber=(a,b)=>typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+export function consumedMealMatchesPlan(actual,planned){
+ if(!actual?.mealSnapshot||!planned?.mealSnapshot)return null;
+ try{validateMealSnapshot(actual.mealSnapshot,actual);validateMealSnapshot(planned.mealSnapshot,planned);}catch{return null;}
+ if(actual.recipeId!==planned.recipeId||actual.recipeVersion!==planned.recipeVersion||actual.mealSnapshot.variantId!==planned.mealSnapshot.variantId||actual.unit!==planned.unit||!closeNumber(actual.amount,planned.amount))return false;
+ const a=actual.mealSnapshot.ingredients,b=planned.mealSnapshot.ingredients;if([...a,...b].some(i=>i.resolutionStatus!=='RESOLVED'))return null;
+ if(a.length!==b.length)return false;
+ return a.every(i=>{const j=b.find(j=>j.id===i.id);return j&&i.productId===j.productId&&i.unit===j.unit&&i.excludedFromNutrition===j.excludedFromNutrition&&(i.massState??'unspecified')===(j.massState??'unspecified')&&closeNumber(i.amount,j.amount)&&['kcal','protein','fat','carbs'].every(k=>closeNumber(i.nutrition?.[k],j.nutrition?.[k]));});
+}
