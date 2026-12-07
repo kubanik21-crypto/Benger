@@ -15,7 +15,7 @@ Data: 7 grudnia 2026. Branch `feature/local-sync-export`. Baza `3892ab4`. Aplika
 | Android lint debug / release | **0 błędów, 35 ostrzeżeń** w każdym wariancie |
 | Android debug + APK testów instrumentacyjnych | Skompilowane; brak urządzenia do uruchomienia instrumentacji |
 | Lokalny release | **BUILD SUCCESSFUL**, kontrolny unsigned bez klucza Pickera; NIE do dystrybucji |
-| GitHub Actions, rzeczywisty Picker | W trakcie: run `47796849980` |
+| GitHub Actions, rzeczywisty Picker | **SUCCESS**, run `47796849980`: Node, Chromium, SDK, release/lint, JVM i publikacja artefaktu |
 
 Pierwsza kontrolna kompilacja release została uruchomiona bez parametru unsigned i zatrzymała się na braku konfiguracji podpisu (`storeFile`). Ponowiono ją prawidłowo jako kontrolny unsigned (BUILD SUCCESSFUL); po końcowym doprecyzowaniu pickera przygotowano ponownie zasoby i zbudowano release/lint z wynikiem BUILD SUCCESSFUL. Nie wygenerowano nowego klucza ani nie zmieniono certyfikatu.
 
@@ -60,3 +60,19 @@ Instrukcja oraz ograniczenia: [consumed-ingredients-b-food-01.md](consumed-ingre
 - `scripts/android/verify-apk-build.test.mjs`
 - `style.css`
 - `sw-assets.js`
+
+## Końcowy artefakt i podpisanie
+
+[Strona kompilacji i pobranie z sekcji Artifacts](https://github.com/kubanik21-crypto/Benger/actions/runs/47796849980).
+
+- Nazwa: `Benger-UNSIGNED-1.0.29-0af2a1e3acf6ca95a9a09b43c0231081ee1af492`.
+- Artifact ID: `16050263486`, rozmiar ZIP: **9 184 047 bajtów**.
+- SHA-256 archiwum według GitHub Actions: `b7f78dad298585bb796f33b8a5e79ca0aac37118ec9d603a09b2f406f0eb1e0d`.
+- Commit aplikacji: `0af2a1e3acf6ca95a9a09b43c0231081ee1af492`.
+- Kompilacja weryfikuje versionName 1.0.29, versionCode większy od 29188341, applicationId i flagi OAuth/Picker. Nie jest to jeszcze podpisane APK.
+
+Lokalny certyfikat istniejącego klucza został ponownie porównany z podpisanym APK 1.0.28: zgodny. Nie generowano nowego klucza. Końcowego APK nie można jeszcze podpisać, ponieważ normalne `gh run download` przekierowuje do magazynu artefaktów blokowanego przez zarządzaną politykę sieci środowiska (Forbidden). Nie obchodzono ograniczenia ani nie zmieniano konfiguracji środowiska.
+
+Użytkownik może pobrać ZIP z sekcji Artifacts na stronie powyżej i dołączyć go w rozmowie. Następny krok: kontrola sumy ZIP/metadanych, podpis istniejącym kluczem, kontrola certyfikatu, wyrównania, tożsamości i wyższego versionCode konkretnego APK oraz porównanie jego zawartości z oryginalnym artefaktem. Dopiero wtedy plik będzie aktualizacją do instalacji. **Nie instalować UNSIGNED, nie odinstalowywać aplikacji.**
+
+Brak fizycznego testu telefonu. Instrukcja odbioru znajduje się w drugim dokumencie. Raport i zrzuty nie zawierają danych rzeczywistego użytkownika.
