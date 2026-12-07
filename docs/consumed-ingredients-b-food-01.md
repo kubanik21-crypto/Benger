@@ -1,6 +1,6 @@
 # B-FOOD-01 — edycja składników spożytego posiłku
 
-Baza audytu: `3892ab4`. Gałąź: `feature/local-sync-export`. Wersja testowa: **1.0.29**. Implementacja: `9bede0e`; przygotowanie wydania: `bb5d9bf`; końcowy kod kompilacji: `91480ea`.
+Baza audytu: `3892ab4`. Gałąź: `feature/local-sync-export`. Wersja testowa: **1.0.29**. Implementacja: `9bede0e`; przygotowanie wydania: `bb5d9bf`; końcowy kod kompilacji: `0af2a1e`.
 
 ## Zmiana zachowania
 
@@ -23,7 +23,7 @@ Nie zmienia się `recipeId`, `recipeVersion`, nazwa/pochodzenie przepisu, warian
 
 ## Jednostki, nieznane wartości, nazwy
 
-Nowy produkt jest wybierany istniejącą wyszukiwarką i repozytorium. W tym trybie dostępne są tylko jednostki g/ml; nie zapisuje się przeliczników domowych do ustawień produktu. Użytkownik podaje nową rzeczywistą ilość. Widoczny stan: surowy/suchy, ugotowany albo nieokreślony. Nie istnieje automatyczny przelicznik suche → ugotowane ani ml → g.
+Nowy produkt jest wybierany istniejącą wyszukiwarką i repozytorium. W tym trybie dostępne są tylko jednostki g/ml; nie zapisuje się przeliczników domowych do ustawień produktu. Dotyczy to także ilości rozpoznanej w tekście wyszukiwania: fraza z łyżkami nie omija wymogu rzeczywistej ilości w g/ml. Użytkownik podaje nową rzeczywistą ilość. Widoczny stan: surowy/suchy, ugotowany albo nieokreślony. Nie istnieje automatyczny przelicznik suche → ugotowane ani ml → g.
 
 Brak makroskładnika nie staje się zerem. Niekompletne obliczenia nie pozwalają zapisać zmiany. Już istniejące, świadomie wyłączone z obliczeń składniki pozostają wyłączone i są tak oznaczane. Pustego składu nie można zapisać jako posiłku.
 
