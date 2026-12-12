@@ -33,7 +33,7 @@ export function createAutoSync({coordinator,local=globalThis.localStorage,now=Da
    if(result.noop&&result.checked!==false)state.lastCheck=now();if(Number.isFinite(result.binding?.lastSuccess))state.lastWrite=Math.max(state.lastWrite,result.binding.lastSuccess);else if(result.saved)state.lastWrite=now();
    state.sourceHash=result.sourceHash;state.dirty=revision!==state.revision||verification!==verificationEpoch||state.paused;state.lastSuccess=result.binding?.lastSuccess??state.lastSuccess;state.attempts=0;state.nextAttempt=0;
    if(!state.paused)state.status=state.enabled?(state.dirty?'pending':'current'):'disabled';persist();return result;
-  }catch(error){const code=error?.code;syncCenter.completed('export',{outcome:'failed',code:code??'operation-error',count:null});
+  }catch(error){const code=error?.code;if(code==='pending-operation')syncCenter.update('export',{error:'pending-operation',verified:false});syncCenter.completed('export',{outcome:'failed',code:code??'operation-error',count:null});
    if(!state.paused){if(code==='source-changed'){state.status='pending';state.nextAttempt=now()+delay;}else if((['offline','api-error','quota','busy'].includes(code)||code==='pending-operation'&&state.attempts<3)){state.attempts=Math.min(state.attempts+1,16);state.nextAttempt=now()+Math.min(60000*2**(state.attempts-1),30*60000);state.status=code==='offline'?'offline':'retry';}
     else{state.status=code==='authorization-required'?'authorization':code==='confirmation-required'?'confirmation':'conflict';state.paused=true;if(code!=='authorization-required')state.hold='verification';}}
    if(!state.enabled)state.status='disabled';persist();
@@ -44,8 +44,14 @@ export function createAutoSync({coordinator,local=globalThis.localStorage,now=Da
  // Only a completed manual verification can release a restore/conflict hold.
  function manualVerified(){if(state.status==='storage')return;state.hold=null;state.paused=false;state.dirty=true;state.sourceHash=null;state.seenSources=[];state.nextAttempt=0;state.attempts=0;state.status=state.enabled?'pending':'disabled';persist();schedule();}
  function start(){if(state.enabled&&state.status==='authorization'&&!state.hold)state.paused=false;if(state.enabled&&!state.paused){state.dirty=true;state.status='pending';}if(state.status==='syncing'){state.status='pending';state.dirty=true;}persist();if(state.enabled&&!state.paused)schedule(0);else publish();}
+ function recovered(binding){
+  // Do not release independent restore/storage/account protections or discard any intent.
+  if(binding.pending||binding.recovery||binding.hasPendingOperation||state.enabled&&(!binding.initialized||!binding.baseline||!binding.automationEnabled)||state.status==='storage'||state.status==='restore'||state.hold==='restore'||!durable)return false;
+  const identity=[binding.accountKey,binding.profileId,binding.spreadsheetId].join('|');if(state.enabled&&state.identity!==identity)return false;
+  stop();state.dirty=true;state.paused=false;state.hold=null;state.attempts=0;state.nextAttempt=0;state.debounceUntil=0;state.sourceHash=null;state.status=state.enabled?'pending':'disabled';observeBinding(binding);if(!persist())return false;schedule(0);return true;
+ }
  function observeBinding(b){if(state.enabled&&[b?.accountKey,b?.profileId,b?.spreadsheetId].join('|')!==state.identity)return;if(Number.isFinite(b?.lastSuccess)&&b.lastSuccess>state.lastSuccess){state.lastSuccess=b.lastSuccess;state.lastWrite=b.lastSuccess;persist();}}
- return {snapshot,enable,changed,sync,resume,observeBinding,pauseRestore,manualVerified,start,dispose(){disposed=true;stop();}};
+ return {snapshot,enable,changed,sync,resume,recovered,observeBinding,pauseRestore,manualVerified,start,dispose(){disposed=true;stop();}};
 }
 export function attachAutoSyncEvents(service,{window:win=globalThis.window,document:doc=globalThis.document}={}){
  const edits=['benger:diary','benger:training','benger:goals','benger:progress','benger:user-mutation','storage'],wake=['online','pageshow','benger:native-resume','benger:google-auth-state'];

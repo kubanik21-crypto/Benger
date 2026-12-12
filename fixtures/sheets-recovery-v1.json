@@ -1,0 +1,2305 @@
+{
+  "base": {
+    "spreadsheetId": "spreadsheet",
+    "title": "Benger – RAW DATA",
+    "schemaVersion": 1,
+    "tables": {
+      "Dziennik żywieniowy": {
+        "sheetId": 9100,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "hasEntries",
+          "entryCount",
+          "mealCount",
+          "kcal",
+          "protein",
+          "fat",
+          "carbs",
+          "goalId",
+          "goal_kcal",
+          "goal_protein",
+          "goal_fat",
+          "goal_carbs"
+        ],
+        "rows": [
+          [
+            "[\"profile\",\"day\",\"2026-12-09\"]",
+            "profile",
+            "2026-12-09",
+            "2026-12-09",
+            true,
+            1,
+            1,
+            100,
+            10,
+            0,
+            15,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "[\"profile\",\"day\",\"2026-12-10\"]",
+            "profile",
+            "2026-12-10",
+            "2026-12-10",
+            false,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "[\"profile\",\"day\",\"2026-12-11\"]",
+            "profile",
+            "2026-12-11",
+            "2026-12-11",
+            false,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "[\"profile\",\"day\",\"2026-12-12\"]",
+            "profile",
+            "2026-12-12",
+            "2026-12-12",
+            false,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ]
+      },
+      "Posiłki": {
+        "sheetId": 9101,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "createdAt",
+          "meal",
+          "sourceType",
+          "productId",
+          "productName",
+          "recipeId",
+          "recipeVersion",
+          "recipeName",
+          "variantId",
+          "amount",
+          "unit",
+          "enteredAmount",
+          "enteredUnit",
+          "portionSource",
+          "portionConfidence",
+          "estimated",
+          "kcal",
+          "protein",
+          "fat",
+          "carbs"
+        ],
+        "rows": [
+          [
+            "[\"profile\",\"food\",\"historical\"]",
+            "profile",
+            "historical",
+            "2026-12-09",
+            "2026-12-09T12:00:00Z",
+            "lunch",
+            "product",
+            "custom:synthetic",
+            "Synthetic fixture",
+            null,
+            null,
+            null,
+            null,
+            100,
+            "g",
+            100,
+            "g",
+            null,
+            null,
+            null,
+            100,
+            10,
+            0,
+            15
+          ]
+        ]
+      },
+      "Treningi": {
+        "sheetId": 9102,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "name",
+          "startedAt",
+          "completedAt",
+          "scheduledRuleId",
+          "scheduledDate",
+          "exerciseCount",
+          "setCount"
+        ],
+        "rows": []
+      },
+      "Serie": {
+        "sheetId": 9103,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "rowType",
+          "sessionId",
+          "exercisePosition",
+          "exerciseId",
+          "exerciseName",
+          "mode",
+          "dumbbells",
+          "side",
+          "setPosition",
+          "setId",
+          "kind",
+          "reps",
+          "kg",
+          "loadBasis",
+          "rir",
+          "durationSeconds",
+          "distanceKm",
+          "speedKmH",
+          "inclinePercent",
+          "plannedSets",
+          "repsMin",
+          "repsMax",
+          "plannedDurationSeconds",
+          "restSeconds"
+        ],
+        "rows": []
+      },
+      "Mobility": {
+        "sheetId": 9104,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "rowType",
+          "sessionId",
+          "name",
+          "startedAt",
+          "completedAt",
+          "exerciseId",
+          "exercisePosition",
+          "side",
+          "plannedSets",
+          "completedSets",
+          "repsMin",
+          "repsMax",
+          "durationSeconds",
+          "restSeconds",
+          "scheduledRuleId",
+          "scheduledDate",
+          "sessionExerciseCount"
+        ],
+        "rows": []
+      },
+      "Pomiary": {
+        "sheetId": 9105,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "type",
+          "time",
+          "utcOffsetMinutes",
+          "unit",
+          "kg",
+          "neck",
+          "chest",
+          "waist",
+          "abdomen",
+          "hips",
+          "thighLeft",
+          "thighRight",
+          "calfLeft",
+          "calfRight",
+          "armLeft",
+          "armRight"
+        ],
+        "rows": []
+      },
+      "Cele": {
+        "sheetId": 9106,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "effectiveFrom",
+          "effectiveTo",
+          "kcal",
+          "protein",
+          "fat",
+          "carbs"
+        ],
+        "rows": []
+      },
+      "Synchronizacja": {
+        "sheetId": 9107,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "writerDeviceId",
+          "sheetSchemaVersion",
+          "exportSchemaVersion",
+          "operationId",
+          "status",
+          "exportedAt",
+          "from",
+          "to",
+          "foodEntries",
+          "workouts",
+          "sets",
+          "mobilitySessions",
+          "measurements",
+          "goals"
+        ],
+        "rows": [
+          [
+            "[\"profile\",\"sync\",\"profile\"]",
+            "profile",
+            "profile",
+            null,
+            "device",
+            1,
+            1,
+            "18803e09394a66d33780b32a1deae60889e30c33015c95048da9391b295e3061",
+            "committed",
+            "2026-12-12T12:00:00.000Z",
+            "2026-12-09",
+            "2026-12-12",
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "target": {
+    "spreadsheetId": "spreadsheet",
+    "title": "Benger – RAW DATA",
+    "schemaVersion": 1,
+    "tables": {
+      "Dziennik żywieniowy": {
+        "sheetId": 9100,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "hasEntries",
+          "entryCount",
+          "mealCount",
+          "kcal",
+          "protein",
+          "fat",
+          "carbs",
+          "goalId",
+          "goal_kcal",
+          "goal_protein",
+          "goal_fat",
+          "goal_carbs"
+        ],
+        "rows": [
+          [
+            "[\"profile\",\"day\",\"2026-12-09\"]",
+            "profile",
+            "2026-12-09",
+            "2026-12-09",
+            true,
+            1,
+            1,
+            100,
+            10,
+            0,
+            15,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "[\"profile\",\"day\",\"2026-12-10\"]",
+            "profile",
+            "2026-12-10",
+            "2026-12-10",
+            true,
+            1,
+            1,
+            100,
+            10,
+            0,
+            15,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "[\"profile\",\"day\",\"2026-12-11\"]",
+            "profile",
+            "2026-12-11",
+            "2026-12-11",
+            false,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "[\"profile\",\"day\",\"2026-12-12\"]",
+            "profile",
+            "2026-12-12",
+            "2026-12-12",
+            false,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ]
+      },
+      "Posiłki": {
+        "sheetId": 9101,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "createdAt",
+          "meal",
+          "sourceType",
+          "productId",
+          "productName",
+          "recipeId",
+          "recipeVersion",
+          "recipeName",
+          "variantId",
+          "amount",
+          "unit",
+          "enteredAmount",
+          "enteredUnit",
+          "portionSource",
+          "portionConfidence",
+          "estimated",
+          "kcal",
+          "protein",
+          "fat",
+          "carbs"
+        ],
+        "rows": [
+          [
+            "[\"profile\",\"food\",\"historical\"]",
+            "profile",
+            "historical",
+            "2026-12-09",
+            "2026-12-09T12:00:00Z",
+            "lunch",
+            "product",
+            "custom:synthetic",
+            "Synthetic fixture",
+            null,
+            null,
+            null,
+            null,
+            100,
+            "g",
+            100,
+            "g",
+            null,
+            null,
+            null,
+            100,
+            10,
+            0,
+            15
+          ],
+          [
+            "[\"profile\",\"food\",\"pending\"]",
+            "profile",
+            "pending",
+            "2026-12-10",
+            "2026-12-10T12:00:00Z",
+            "lunch",
+            "product",
+            "custom:synthetic",
+            "Synthetic fixture",
+            null,
+            null,
+            null,
+            null,
+            100,
+            "g",
+            100,
+            "g",
+            null,
+            null,
+            null,
+            100,
+            10,
+            0,
+            15
+          ]
+        ]
+      },
+      "Treningi": {
+        "sheetId": 9102,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "name",
+          "startedAt",
+          "completedAt",
+          "scheduledRuleId",
+          "scheduledDate",
+          "exerciseCount",
+          "setCount"
+        ],
+        "rows": []
+      },
+      "Serie": {
+        "sheetId": 9103,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "rowType",
+          "sessionId",
+          "exercisePosition",
+          "exerciseId",
+          "exerciseName",
+          "mode",
+          "dumbbells",
+          "side",
+          "setPosition",
+          "setId",
+          "kind",
+          "reps",
+          "kg",
+          "loadBasis",
+          "rir",
+          "durationSeconds",
+          "distanceKm",
+          "speedKmH",
+          "inclinePercent",
+          "plannedSets",
+          "repsMin",
+          "repsMax",
+          "plannedDurationSeconds",
+          "restSeconds"
+        ],
+        "rows": []
+      },
+      "Mobility": {
+        "sheetId": 9104,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "rowType",
+          "sessionId",
+          "name",
+          "startedAt",
+          "completedAt",
+          "exerciseId",
+          "exercisePosition",
+          "side",
+          "plannedSets",
+          "completedSets",
+          "repsMin",
+          "repsMax",
+          "durationSeconds",
+          "restSeconds",
+          "scheduledRuleId",
+          "scheduledDate",
+          "sessionExerciseCount"
+        ],
+        "rows": []
+      },
+      "Pomiary": {
+        "sheetId": 9105,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "type",
+          "time",
+          "utcOffsetMinutes",
+          "unit",
+          "kg",
+          "neck",
+          "chest",
+          "waist",
+          "abdomen",
+          "hips",
+          "thighLeft",
+          "thighRight",
+          "calfLeft",
+          "calfRight",
+          "armLeft",
+          "armRight"
+        ],
+        "rows": []
+      },
+      "Cele": {
+        "sheetId": 9106,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "effectiveFrom",
+          "effectiveTo",
+          "kcal",
+          "protein",
+          "fat",
+          "carbs"
+        ],
+        "rows": []
+      },
+      "Synchronizacja": {
+        "sheetId": 9107,
+        "exists": true,
+        "columns": [
+          "key",
+          "profileId",
+          "recordId",
+          "date",
+          "writerDeviceId",
+          "sheetSchemaVersion",
+          "exportSchemaVersion",
+          "operationId",
+          "status",
+          "exportedAt",
+          "from",
+          "to",
+          "foodEntries",
+          "workouts",
+          "sets",
+          "mobilitySessions",
+          "measurements",
+          "goals"
+        ],
+        "rows": [
+          [
+            "[\"profile\",\"sync\",\"profile\"]",
+            "profile",
+            "profile",
+            null,
+            "device",
+            1,
+            1,
+            "8f1fdbaab0bb784e42cbf50b9b79aee48ed4a12fbf1da1802fae3b81ed80c4b5",
+            "committed",
+            "2026-12-12T12:00:00.000Z",
+            "2026-12-09",
+            "2026-12-12",
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "binding": {
+    "accountKey": "account",
+    "spreadsheetId": "spreadsheet",
+    "profileId": "profile",
+    "deviceId": "device",
+    "initialized": true,
+    "automationEnabled": true,
+    "baseline": {
+      "schemaVersion": 1,
+      "spreadsheetId": "spreadsheet",
+      "profileId": "profile",
+      "deviceId": "device",
+      "stateHash": "fc2d3d1395d1ce3a06a238260385bb1395c37785b6d07f1cfa1fd3be3c0b4100",
+      "inventory": [
+        {
+          "key": "[\"profile\",\"food\",\"historical\"]",
+          "date": "2026-12-09",
+          "table": "Posiłki"
+        }
+      ]
+    },
+    "pending": {
+      "schemaVersion": 1,
+      "operationId": "8f1fdbaab0bb784e42cbf50b9b79aee48ed4a12fbf1da1802fae3b81ed80c4b5",
+      "targetHash": "aa04b6e52a783af09452a75c1cb13cd5f8081194ccbb7bed95cc08ef2218fd75",
+      "baseHash": "fc2d3d1395d1ce3a06a238260385bb1395c37785b6d07f1cfa1fd3be3c0b4100",
+      "profileId": "profile",
+      "deviceId": "device",
+      "range": {
+        "from": "2026-12-09",
+        "to": "2026-12-12"
+      },
+      "inventory": [
+        {
+          "key": "[\"profile\",\"food\",\"historical\"]",
+          "date": "2026-12-09",
+          "table": "Posiłki"
+        },
+        {
+          "key": "[\"profile\",\"food\",\"pending\"]",
+          "date": "2026-12-10",
+          "table": "Posiłki"
+        }
+      ],
+      "expectedValuesDigest": "942573858a957b0e8f5b04987e9d8d653867d03329fdafc05d974eed5d9d33ae"
+    },
+    "lastSuccess": 1796839708000
+  },
+  "source": {
+    "diary": [
+      {
+        "id": "historical",
+        "date": "2026-12-09",
+        "createdAt": "2026-12-09T12:00:00Z",
+        "meal": "lunch",
+        "productId": "custom:synthetic",
+        "productName": "Synthetic fixture",
+        "amount": 100,
+        "unit": "g",
+        "nutrition": {
+          "kcal": 100,
+          "protein": 10,
+          "fat": 0,
+          "carbs": 15
+        }
+      },
+      {
+        "id": "pending",
+        "date": "2026-12-10",
+        "createdAt": "2026-12-10T12:00:00Z",
+        "meal": "lunch",
+        "productId": "custom:synthetic",
+        "productName": "Synthetic fixture",
+        "amount": 100,
+        "unit": "g",
+        "nutrition": {
+          "kcal": 100,
+          "protein": 10,
+          "fat": 0,
+          "carbs": 15
+        }
+      },
+      {
+        "id": "backlog-11",
+        "date": "2026-12-11",
+        "createdAt": "2026-12-11T12:00:00Z",
+        "meal": "lunch",
+        "productId": "custom:synthetic",
+        "productName": "Synthetic fixture",
+        "amount": 100,
+        "unit": "g",
+        "nutrition": {
+          "kcal": 100,
+          "protein": 10,
+          "fat": 0,
+          "carbs": 15
+        }
+      },
+      {
+        "id": "backlog-12",
+        "date": "2026-12-12",
+        "createdAt": "2026-12-12T12:00:00Z",
+        "meal": "lunch",
+        "productId": "custom:synthetic",
+        "productName": "Synthetic fixture",
+        "amount": 100,
+        "unit": "g",
+        "nutrition": {
+          "kcal": 100,
+          "protein": 10,
+          "fat": 0,
+          "carbs": 15
+        }
+      }
+    ],
+    "goals": [],
+    "training": {
+      "completedWorkouts": [],
+      "completedMobility": []
+    },
+    "measurements": []
+  },
+  "body": {
+    "requests": [
+      {
+        "updateSheetProperties": {
+          "properties": {
+            "sheetId": 9100,
+            "gridProperties": {
+              "rowCount": 5,
+              "columnCount": 16
+            }
+          },
+          "fields": "gridProperties.rowCount,gridProperties.columnCount"
+        }
+      },
+      {
+        "updateCells": {
+          "range": {
+            "sheetId": 9100,
+            "startRowIndex": 0,
+            "endRowIndex": 5,
+            "startColumnIndex": 0,
+            "endColumnIndex": 16
+          },
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "key"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profileId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recordId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "date"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "hasEntries"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "entryCount"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "mealCount"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "kcal"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "protein"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "fat"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "carbs"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "goalId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "goal_kcal"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "goal_protein"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "goal_fat"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "goal_carbs"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "[\"profile\",\"day\",\"2026-12-09\"]"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profile"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-09"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-09"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 1
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 1
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 10
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 15
+                  }
+                },
+                {},
+                {},
+                {},
+                {},
+                {}
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "[\"profile\",\"day\",\"2026-12-10\"]"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profile"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-10"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-10"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 1
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 1
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 10
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 15
+                  }
+                },
+                {},
+                {},
+                {},
+                {},
+                {}
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "[\"profile\",\"day\",\"2026-12-11\"]"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profile"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-11"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-11"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "[\"profile\",\"day\",\"2026-12-12\"]"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profile"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-12"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-12"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ]
+            }
+          ],
+          "fields": "userEnteredValue"
+        }
+      },
+      {
+        "updateSheetProperties": {
+          "properties": {
+            "sheetId": 9101,
+            "gridProperties": {
+              "rowCount": 3,
+              "columnCount": 24
+            }
+          },
+          "fields": "gridProperties.rowCount,gridProperties.columnCount"
+        }
+      },
+      {
+        "updateCells": {
+          "range": {
+            "sheetId": 9101,
+            "startRowIndex": 0,
+            "endRowIndex": 3,
+            "startColumnIndex": 0,
+            "endColumnIndex": 24
+          },
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "key"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profileId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recordId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "date"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "createdAt"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "meal"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "sourceType"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "productId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "productName"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recipeId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recipeVersion"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recipeName"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "variantId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "amount"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "unit"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "enteredAmount"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "enteredUnit"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "portionSource"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "portionConfidence"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "estimated"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "kcal"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "protein"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "fat"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "carbs"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "[\"profile\",\"food\",\"historical\"]"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profile"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "historical"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-09"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-09T12:00:00Z"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "lunch"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "product"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "custom:synthetic"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Synthetic fixture"
+                  }
+                },
+                {},
+                {},
+                {},
+                {},
+                {
+                  "userEnteredValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "g"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "g"
+                  }
+                },
+                {},
+                {},
+                {},
+                {
+                  "userEnteredValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 10
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 15
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "[\"profile\",\"food\",\"pending\"]"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profile"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "pending"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-10"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-10T12:00:00Z"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "lunch"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "product"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "custom:synthetic"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Synthetic fixture"
+                  }
+                },
+                {},
+                {},
+                {},
+                {},
+                {
+                  "userEnteredValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "g"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "g"
+                  }
+                },
+                {},
+                {},
+                {},
+                {
+                  "userEnteredValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 10
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 15
+                  }
+                }
+              ]
+            }
+          ],
+          "fields": "userEnteredValue"
+        }
+      },
+      {
+        "updateSheetProperties": {
+          "properties": {
+            "sheetId": 9102,
+            "gridProperties": {
+              "rowCount": 1,
+              "columnCount": 11
+            }
+          },
+          "fields": "gridProperties.rowCount,gridProperties.columnCount"
+        }
+      },
+      {
+        "updateCells": {
+          "range": {
+            "sheetId": 9102,
+            "startRowIndex": 0,
+            "endRowIndex": 1,
+            "startColumnIndex": 0,
+            "endColumnIndex": 11
+          },
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "key"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profileId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recordId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "date"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "name"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "startedAt"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "completedAt"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "scheduledRuleId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "scheduledDate"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "exerciseCount"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "setCount"
+                  }
+                }
+              ]
+            }
+          ],
+          "fields": "userEnteredValue"
+        }
+      },
+      {
+        "updateSheetProperties": {
+          "properties": {
+            "sheetId": 9103,
+            "gridProperties": {
+              "rowCount": 1,
+              "columnCount": 28
+            }
+          },
+          "fields": "gridProperties.rowCount,gridProperties.columnCount"
+        }
+      },
+      {
+        "updateCells": {
+          "range": {
+            "sheetId": 9103,
+            "startRowIndex": 0,
+            "endRowIndex": 1,
+            "startColumnIndex": 0,
+            "endColumnIndex": 28
+          },
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "key"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profileId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recordId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "date"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "rowType"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "sessionId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "exercisePosition"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "exerciseId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "exerciseName"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "mode"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "dumbbells"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "side"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "setPosition"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "setId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "kind"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "reps"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "kg"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "loadBasis"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "rir"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "durationSeconds"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "distanceKm"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "speedKmH"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "inclinePercent"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "plannedSets"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "repsMin"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "repsMax"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "plannedDurationSeconds"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "restSeconds"
+                  }
+                }
+              ]
+            }
+          ],
+          "fields": "userEnteredValue"
+        }
+      },
+      {
+        "updateSheetProperties": {
+          "properties": {
+            "sheetId": 9104,
+            "gridProperties": {
+              "rowCount": 1,
+              "columnCount": 21
+            }
+          },
+          "fields": "gridProperties.rowCount,gridProperties.columnCount"
+        }
+      },
+      {
+        "updateCells": {
+          "range": {
+            "sheetId": 9104,
+            "startRowIndex": 0,
+            "endRowIndex": 1,
+            "startColumnIndex": 0,
+            "endColumnIndex": 21
+          },
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "key"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profileId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recordId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "date"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "rowType"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "sessionId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "name"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "startedAt"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "completedAt"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "exerciseId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "exercisePosition"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "side"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "plannedSets"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "completedSets"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "repsMin"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "repsMax"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "durationSeconds"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "restSeconds"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "scheduledRuleId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "scheduledDate"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "sessionExerciseCount"
+                  }
+                }
+              ]
+            }
+          ],
+          "fields": "userEnteredValue"
+        }
+      },
+      {
+        "updateSheetProperties": {
+          "properties": {
+            "sheetId": 9105,
+            "gridProperties": {
+              "rowCount": 1,
+              "columnCount": 20
+            }
+          },
+          "fields": "gridProperties.rowCount,gridProperties.columnCount"
+        }
+      },
+      {
+        "updateCells": {
+          "range": {
+            "sheetId": 9105,
+            "startRowIndex": 0,
+            "endRowIndex": 1,
+            "startColumnIndex": 0,
+            "endColumnIndex": 20
+          },
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "key"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profileId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recordId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "date"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "type"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "time"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "utcOffsetMinutes"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "unit"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "kg"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "neck"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "chest"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "waist"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "abdomen"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "hips"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "thighLeft"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "thighRight"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "calfLeft"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "calfRight"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "armLeft"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "armRight"
+                  }
+                }
+              ]
+            }
+          ],
+          "fields": "userEnteredValue"
+        }
+      },
+      {
+        "updateSheetProperties": {
+          "properties": {
+            "sheetId": 9106,
+            "gridProperties": {
+              "rowCount": 1,
+              "columnCount": 10
+            }
+          },
+          "fields": "gridProperties.rowCount,gridProperties.columnCount"
+        }
+      },
+      {
+        "updateCells": {
+          "range": {
+            "sheetId": 9106,
+            "startRowIndex": 0,
+            "endRowIndex": 1,
+            "startColumnIndex": 0,
+            "endColumnIndex": 10
+          },
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "key"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profileId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recordId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "date"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "effectiveFrom"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "effectiveTo"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "kcal"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "protein"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "fat"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "carbs"
+                  }
+                }
+              ]
+            }
+          ],
+          "fields": "userEnteredValue"
+        }
+      },
+      {
+        "updateSheetProperties": {
+          "properties": {
+            "sheetId": 9107,
+            "gridProperties": {
+              "rowCount": 2,
+              "columnCount": 18
+            }
+          },
+          "fields": "gridProperties.rowCount,gridProperties.columnCount"
+        }
+      },
+      {
+        "updateCells": {
+          "range": {
+            "sheetId": 9107,
+            "startRowIndex": 0,
+            "endRowIndex": 2,
+            "startColumnIndex": 0,
+            "endColumnIndex": 18
+          },
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "key"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profileId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "recordId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "date"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "writerDeviceId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "sheetSchemaVersion"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "exportSchemaVersion"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "operationId"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "status"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "exportedAt"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "from"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "to"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "foodEntries"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "workouts"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "sets"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "mobilitySessions"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "measurements"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "goals"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "[\"profile\",\"sync\",\"profile\"]"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profile"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "profile"
+                  }
+                },
+                {},
+                {
+                  "userEnteredValue": {
+                    "stringValue": "device"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 1
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 1
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "8f1fdbaab0bb784e42cbf50b9b79aee48ed4a12fbf1da1802fae3b81ed80c4b5"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "committed"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-12T12:00:00.000Z"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-09"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "2026-12-12"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 2
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  }
+                }
+              ]
+            }
+          ],
+          "fields": "userEnteredValue"
+        }
+      }
+    ],
+    "includeSpreadsheetInResponse": false
+  }
+}
