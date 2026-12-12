@@ -13,7 +13,7 @@ Data raportu zgłoszenia: 12 grudnia 2026. Branch `feature/local-sync-export`. P
 | Android JVM | **88/88**, 0 błędów, w tym 8 nowych testów protokołu |
 | Android lint debug / release | **0 błędów, 35 ostrzeżeń** w każdym wariancie |
 | Kompilacja Android debug, test APK i kontrolny unsigned release | **BUILD SUCCESSFUL**; instrumentacja nieuruchomiona na urządzeniu |
-| CI z właściwym Pickerem | W trakcie: run `49022387374` |
+| CI z właściwym Pickerem | **SUCCESS**, run `49022387374` — Node, Chromium, SDK, release/lint, JVM i artefakt |
 
 ## Najważniejsze testy
 
@@ -42,3 +42,45 @@ Format danych Dziennika, backupu i RAW DATA bez zmian. Źródła żywieniowe i t
 Architektura i ograniczenia: [b-sync-02-recovery.md](b-sync-02-recovery.md). Odbiór istniejącego pending: [b-sync-02-phone-acceptance.md](b-sync-02-phone-acceptance.md).
 
 Pierwszy przebieg CI `49021334208` zakończył się SUCCESS przed dodatkowym testem powtórnego przerwania i trwałej listy wycofanych ID. Został zastąpiony końcowym buildem `49022387374` na `239b2f0`; nie jest zalecanym plikiem do odbioru.
+
+## Pliki aplikacji i testów
+
+- `.github/workflows/android.yml`
+- `android/app/src/main/java/io/github/kubanik21crypto/benger/BengerGoogleSheetsPlugin.java`
+- `android/app/src/main/java/io/github/kubanik21crypto/benger/GoogleSheetsRecovery.java`
+- `android/app/src/test/java/io/github/kubanik21crypto/benger/GoogleSheetsRecoveryTest.java`
+- `app-version.js`
+- `fixtures/sheets-recovery-v1.json`
+- `google-sheets-ui.js`
+- `google-sheets.js`
+- `package-lock.json`
+- `package.json`
+- `release.test.js`
+- `scripts/android/build-unsigned-picker-apk.mjs`
+- `scripts/android/sign-imported-apk.mjs`
+- `scripts/android/verify-apk-build.mjs`
+- `scripts/android/verify-apk-build.test.mjs`
+- `sheets-auto.js`
+- `sheets-recovery.browser.test.js`
+- `sheets-recovery.test.js`
+- `sw-assets.js`
+- `sync-center-model.js`
+- `sync-center-ui.js`
+- `sync-history.js`
+- `tests/sheets-recovery-fixture.mjs`
+
+## Końcowy ZIP do podpisania
+
+[Kompletna kompilacja 1.0.30 — sekcja Artifacts](https://github.com/kubanik21-crypto/Benger/actions/runs/49022387374).
+
+- Nazwa: `Benger-UNSIGNED-1.0.30-239b2f082afc00ec37cb32fe676b14114a19355f`.
+- Artifact ID `16637593345`, rozmiar **9 189 056 bajtów**.
+- SHA-256 ZIP według GitHub Actions: `78cb53cc36adb7debcd092a40e24ea5240474ce94e7ce094e9b66d319634af6a`.
+- Build źródłowy: `239b2f082afc00ec37cb32fe676b14114a19355f`. Późniejsze commity dokumentacji nie zmieniają aplikacji.
+- CI sprawdza applicationId `io.github.kubanik21crypto.benger`, versionName 1.0.30, versionCode większy od **29412939**, OAuth/Picker w dotychczasowym projekcie `481332161595` i brak debugowania release.
+
+Certyfikat istniejącego lokalnego klucza został ponownie porównany z podpisanym APK 1.0.29: zgodny. Nie generowano nowego klucza. Końcowy plik pozostaje **UNSIGNED**, zgodnie z żądaniem APK do podpisania. Pobranie artefaktu do środowiska przez normalne `gh run download` przekierowuje do magazynu blokowanego przez zarządzaną politykę sieci (Forbidden). Nie obchodzono ograniczenia ani nie zmieniano konfiguracji środowiska.
+
+Użytkownik może pobrać ZIP z powyższej strony, po zalogowaniu do GitHuba, z sekcji Artifacts. Po dołączeniu ZIP do rozmowy można sprawdzić sumę/metadane, podpisać istniejącym kluczem, porównać zawartość, certyfikat, manifest i wyższy versionCode oraz przekazać aktualizację do instalacji. **Nie instalować UNSIGNED, nie odinstalowywać obecnej aplikacji i nie czyścić danych/pending.**
+
+Nie przeprowadzono fizycznej aktualizacji już zablokowanego telefonu. Została sprawdzona migracja odpowiadającego mu starego formatu rekordu oraz kolejki w testach natywnych i przeglądarkowych. Ostateczny odbiór musi zachować rzeczywisty istniejący pending na telefonie.
