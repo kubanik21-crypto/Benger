@@ -84,3 +84,5 @@ Certyfikat istniejącego lokalnego klucza został ponownie porównany z podpisan
 Użytkownik może pobrać ZIP z powyższej strony, po zalogowaniu do GitHuba, z sekcji Artifacts. Po dołączeniu ZIP do rozmowy można sprawdzić sumę/metadane, podpisać istniejącym kluczem, porównać zawartość, certyfikat, manifest i wyższy versionCode oraz przekazać aktualizację do instalacji. **Nie instalować UNSIGNED, nie odinstalowywać obecnej aplikacji i nie czyścić danych/pending.**
 
 Nie przeprowadzono fizycznej aktualizacji już zablokowanego telefonu. Została sprawdzona migracja odpowiadającego mu starego formatu rekordu oraz kolejki w testach natywnych i przeglądarkowych. Ostateczny odbiór musi zachować rzeczywisty istniejący pending na telefonie.
+
+Zrzuty w pakiecie raportowym pochodzą z syntetycznego profilu Chromium, nie z telefonu użytkownika. Przeglądarka testowa używa UTC: przykładowe 18:08:28 UTC odpowiada zgłoszonemu 19:08:28 CET. Pokazano przycisk odzyskiwania i stan po uzgodnieniu kolejki.
