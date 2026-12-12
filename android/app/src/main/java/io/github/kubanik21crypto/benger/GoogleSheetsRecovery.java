@@ -22,12 +22,14 @@ final class GoogleSheetsRecovery {
     static JSONObject create(JSONObject config,JSONObject schema,JSONObject data,JSONObject metadata) throws Exception {
         JSONObject p=pending(config);JSONArray all=metadata.getJSONArray("sheets");
         if(all.length()!=8||metadata.optJSONArray("namedRanges")!=null&&metadata.getJSONArray("namedRanges").length()>0)throw new IllegalArgumentException();
-        Set<Integer> occupied=new HashSet<>();Set<String> titles=new HashSet<>();
+        Set<Integer> occupied=retired(config);if(occupied.size()>65528)throw new IllegalArgumentException();Set<String> titles=new HashSet<>();
         for(int i=0;i<all.length();i++){JSONObject t=all.getJSONObject(i);if(t.optJSONArray("charts")!=null&&t.getJSONArray("charts").length()>0||t.optJSONArray("protectedRanges")!=null&&t.getJSONArray("protectedRanges").length()>0)throw new IllegalArgumentException();occupied.add(t.getJSONObject("properties").getInt("sheetId"));titles.add(t.getJSONObject("properties").getString("title"));}
         JSONObject oldIds=new JSONObject(),newIds=new JSONObject(),temporary=new JSONObject();SecureRandom random=new SecureRandom();String token=UUID.randomUUID().toString().replace("-","");int index=0;
-        for(String name:GoogleSheetsWire.names(schema)){int old=GoogleSheetsWire.sheet(data,name).getJSONObject("properties").getInt("sheetId");if(!occupied.contains(old)||!titles.contains(name)||GoogleSheetsWire.sheet(metadata,name).getJSONObject("properties").getInt("sheetId")!=old)throw new IllegalArgumentException();int id;do{id=random.nextInt(1000000000)+10000;}while(occupied.contains(id));occupied.add(id);String temp="_BENGER_RECOVERY_"+token+"_"+(index++);if(titles.contains(temp))throw new IllegalArgumentException();oldIds.put(name,old);newIds.put(name,id);temporary.put(name,temp);}
+        for(String name:GoogleSheetsWire.names(schema)){int old=GoogleSheetsWire.sheet(data,name).getJSONObject("properties").getInt("sheetId");if(!occupied.contains(old)||!titles.contains(name)||GoogleSheetsWire.sheet(metadata,name).getJSONObject("properties").getInt("sheetId")!=old)throw new IllegalArgumentException();int id=nextId(random,occupied);String temp="_BENGER_RECOVERY_"+token+"_"+(index++);if(titles.contains(temp))throw new IllegalArgumentException();oldIds.put(name,old);newIds.put(name,id);temporary.put(name,temp);}
         return new JSONObject().put("version",1).put("operationId",p.getString("operationId")).put("oldIds",oldIds).put("newIds",newIds).put("temporary",temporary);
     }
+    static Set<Integer> retired(JSONObject config) throws Exception {Set<Integer> ids=new HashSet<>();if(config.has("retiredSheetIds")){JSONArray a=config.getJSONArray("retiredSheetIds");if(a.length()>65536)throw new IllegalArgumentException();for(int i=0;i<a.length();i++){int id=a.getInt(i);if(id<0||!ids.add(id))throw new IllegalArgumentException();}}return ids;}
+    static int nextId(java.util.Random random,Set<Integer> occupied){int id;do{id=random.nextInt(1000000000)+10000;}while(occupied.contains(id));occupied.add(id);return id;}
     static void validate(JSONObject f,JSONObject p,JSONObject schema) throws Exception {
         if(f.length()!=5||f.getInt("version")!=1||!f.getString("operationId").equals(p.getString("operationId")))throw new IllegalArgumentException();Set<Integer> ids=new HashSet<>();Set<String> titles=new HashSet<>();
         for(String key:new String[]{"oldIds","newIds","temporary"})if(f.getJSONObject(key).length()!=8)throw new IllegalArgumentException();
@@ -53,13 +55,14 @@ final class GoogleSheetsRecovery {
     }
     /** Rebase only an exact old base, or acknowledge the exact target. All content is proved. */
     static String finish(JSONObject c,JSONObject schema,JSONObject data,String previousProof,String currentProof,JSONObject receipt) throws Exception {
-        JSONObject p=pending(c),f=c.getJSONObject("recovery");validate(f,p,schema);if(!"fenced".equals(phase(data,schema,f)))throw new IllegalArgumentException();
+        JSONObject p=pending(c),f=c.getJSONObject("recovery");validate(f,p,schema);Set<Integer> retired=retired(c);for(String name:GoogleSheetsWire.names(schema))if(retired.contains(f.getJSONObject("newIds").getInt(name)))throw new IllegalArgumentException();if(!"fenced".equals(phase(data,schema,f)))throw new IllegalArgumentException();
         String oldHash=proof(previousProof,state(data,schema,c.getString("spreadsheetId"),f.getJSONObject("oldIds"))),newHash=proof(currentProof,state(data,schema,c.getString("spreadsheetId"),null));
         boolean applied=oldHash.equals(p.getString("targetHash"));if(!applied&&!oldHash.equals(p.getString("baseHash")))throw new IllegalArgumentException();
         JSONObject baseline=c.optJSONObject("baseline");JSONArray inventory;
         if(applied){if(!GoogleSheetsWire.hash(GoogleSheetsWire.matrices(data,schema)).equals(p.getString("expectedValuesDigest")))throw new IllegalArgumentException();inventory=p.getJSONArray("inventory");}
         else{if(baseline!=null&&!baseline.getString("stateHash").equals(p.getString("baseHash")))throw new IllegalArgumentException();inventory=baseline==null?null:baseline.getJSONArray("inventory");}
         if(inventory!=null){if(receipt==null||receipt.length()!=6||receipt.getInt("schemaVersion")!=1||!receipt.getString("spreadsheetId").equals(c.getString("spreadsheetId"))||!receipt.getString("profileId").equals(c.getString("profileId"))||!receipt.getString("deviceId").equals(c.getString("deviceId"))||!receipt.getString("stateHash").equals(newHash)||!GoogleSheetsWire.canonical(receipt.getJSONArray("inventory")).equals(GoogleSheetsWire.canonical(inventory)))throw new IllegalArgumentException();c.put("baseline",receipt);}else if(receipt!=null)throw new IllegalArgumentException();
+        for(String name:GoogleSheetsWire.names(schema))retired.add(f.getJSONObject("oldIds").getInt(name));if(retired.size()>65536)throw new IllegalArgumentException();java.util.List<Integer> ordered=new java.util.ArrayList<>(retired);java.util.Collections.sort(ordered);c.put("retiredSheetIds",new JSONArray(ordered));
         c.put("automationBaseValues",GoogleSheetsWire.hash(GoogleSheetsWire.matrices(data,schema)));c.remove("pending");c.remove("recovery");if(applied)c.put("lastSuccess",System.currentTimeMillis());String outcome=applied?"applied":"not-applied";c.put("lastRecovery",new JSONObject().put("outcome",outcome).put("confirmedAt",System.currentTimeMillis()));return outcome;
     }
 }
