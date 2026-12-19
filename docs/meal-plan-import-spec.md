@@ -17,7 +17,7 @@ Formalny schemat: [meal-plan-import.schema.json](meal-plan-import.schema.json). 
 | version | Rosnąca liczba całkowita, 1–1000000 |
 | label | Nazwa 1–200 znaków, bez samych spacji |
 | from / to | Lokalne daty YYYY-MM-DD, dokładnie 7 kolejnych dni włącznie |
-| meals | 7–56 pozycji, co najmniej jedna na każdy dzień |
+| meals | 1–56 pozycji w wybranych dniach zakresu; dni bez posiłków są dozwolone |
 | meals[].id | Stabilny ID pozycji przez wszystkie wersje danego planu |
 | date / meal / order | Data; breakfast/lunch/dinner/snack; kolejność 0–55 unikalna w dniu |
 | recipe.namespace / id / version | Tożsamość **zewnętrzna** przepisu i externalVersion, nie lokalny UUID lub lokalny version Bengera |
