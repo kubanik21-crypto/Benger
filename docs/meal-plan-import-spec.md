@@ -27,7 +27,7 @@ Formalny schemat: [meal-plan-import.schema.json](meal-plan-import.schema.json). 
 
 ID/namespace: litera/cyfra na początku, następnie litery ASCII, cyfry, kropki, podkreślenia i myślniki; do 100 znaków. Nazwy `constructor`, `prototype` i `__proto__` są zarezerwowane i niedozwolone. Nieznane pola są odrzucane. Nie używaj `servings` zamiast `serving`. Jednostka g lub ml wymaga odpowiednio finalWeight/finalVolume wskazanego przepisu; brak przelicznika blokuje plan. Nie zgaduj gęstości, gramatur ani makro. Wariant musi istnieć dla wskazanej wersji bazowej i pozostać w stanie importu (createdAt = updatedAt). Edycja przez repozytorium zmienia updatedAt i blokuje użycie wariantu jako niezmienionego źródła.
 
-Walidacja semantyczna poza JSON Schema sprawdza poprawność kalendarza, siedmiodniowy zakres, pokrycie dni, unikalność ID i kolejności oraz dostępność konkretnych wersji przepisów. Lokalnie zmieniona baza nie zastępuje oryginalnej wersji źródłowej. Benger korzysta z niezmienionej wersji źródła z biblioteki/historii, a jeśli jej nie ma, zatrzymuje import.
+Walidacja semantyczna poza JSON Schema sprawdza poprawność kalendarza, siedmiodniowy zakres, daty posiłków w zakresie (bez obowiązku pokrycia wszystkich dni), unikalność ID i kolejności oraz dostępność konkretnych wersji przepisów. Lokalnie zmieniona baza nie zastępuje oryginalnej wersji źródłowej. Benger korzysta z niezmienionej wersji źródła z biblioteki/historii, a jeśli jej nie ma, zatrzymuje import.
 
 ## Zakładka A:N
 
@@ -73,3 +73,7 @@ Potwierdzenie spożycia tworzy zwykły snapshot przepisu, ze stałym UUID wyprow
 Plan przypina lokalną bazę i wariant oraz przechowuje lokalne decyzje w IndexedDB meta, oddzielnie od localStorage dziennika. Zapis całego planu, rejestru publikacji i historii wersji odbywa się w jednej transakcji IndexedDB z kontrolą niezmienionej biblioteki. Do importu nie jest wymagany zapis do Google. Plan, gramatury, przepis i makro są dostępne offline.
 
 Kopia z danymi planistycznymi ma schemaVersion 9 i pole data.mealPlans; bez tych danych eksport pozostaje v8. Stare kopie 1–8 są obsługiwane, nie kasują już zapisanych planów. Odtworzenie v9 wyłącza autoimport i usuwa kolejkę oczekujących publikacji; zapisane plany i lokalne decyzje zostają. Scalanie nie nadpisuje istniejącego planu i odrzuca konflikt nakładających się tygodni/publikacji. Limity retencji: 52 bieżące plany, 104 poprzednie wersje, 1000 potwierdzonych publikacji, 12 × 1024² jednostek UTF-16 serializowanego stanu. Przekroczenie zatrzymuje zapis bez automatycznego kasowania historii.
+
+### Niepełne tygodnie żywieniowe
+
+Zakres `from`–`to` obejmuje zawsze dokładnie siedem kolejnych dni. Plan może zawierać od 1 do 56 posiłków tylko w wybranych dniach, np. 3 dni i 9 posiłków. Dni bez pozycji nie oznaczają spożycia ani brakujących fragmentów publikacji. READY nadal wymaga wszystkich zadeklarowanych fragmentów, zgodnej liczby posiłków i SHA-256. Aktualizacja nadal publikuje cały plan, a nie łatkę: usunięcia pozycji zrealizowanych lub lokalnie zmienionych podlegają dotychczasowym zabezpieczeniom.

@@ -67,7 +67,7 @@
     },
     "meals": {
       "type": "array",
-      "minItems": 7,
+      "minItems": 1,
       "maxItems": 56,
       "items": {
         "type": "object",
@@ -187,5 +187,5 @@
       }
     }
   },
-  "$comment": "Dodatkowa walidacja semantyczna: dokładnie 7 kolejnych dni from..to, pokrycie każdego dnia, unikalne meal.id oraz date/order, istniejące konkretne wersje przepisów i wariantów."
+  "$comment": "Dodatkowa walidacja semantyczna: dokładnie 7 kolejnych dni from..to, posiłki wyłącznie w zakresie (nie każdy dzień musi zawierać posiłki), unikalne meal.id oraz date/order, istniejące konkretne wersje przepisów i wariantów."
 }

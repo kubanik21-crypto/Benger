@@ -9,13 +9,13 @@ export const planDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Num
 const positive=v=>Number.isFinite(v)&&v>0&&v<=1e7;
 export function validateMealPlan(v){
  object(v,['format','schemaVersion','namespace','id','version','label','from','to','meals']);
- if(v.format!=='benger.meal-plan'||v.schemaVersion!==1||!planId(v.namespace)||!planId(v.id)||!Number.isSafeInteger(v.version)||v.version<1||v.version>1e6||typeof v.label!=='string'||!v.label.trim()||v.label.length>200||!planDate(v.from)||!planDate(v.to)||Date.parse(v.to)-Date.parse(v.from)!==6*86400000||!Array.isArray(v.meals)||!v.meals.length||v.meals.length>56)fail('Nieprawidłowy pełny tydzień jadłospisu.');
- const ids=new Set(),slots=new Set(),days=new Set();
+ if(v.format!=='benger.meal-plan'||v.schemaVersion!==1||!planId(v.namespace)||!planId(v.id)||!Number.isSafeInteger(v.version)||v.version<1||v.version>1e6||typeof v.label!=='string'||!v.label.trim()||v.label.length>200||!planDate(v.from)||!planDate(v.to)||Date.parse(v.to)-Date.parse(v.from)!==6*86400000||!Array.isArray(v.meals)||!v.meals.length||v.meals.length>56)fail('Nieprawidłowy siedmiodniowy zakres lub zawartość jadłospisu.');
+ const ids=new Set(),slots=new Set();
  for(const m of v.meals){object(m,['id','date','meal','order','recipe','amount','unit','notes']);object(m.recipe,['namespace','id','version','variant']);
   if(!planId(m.id)||ids.has(m.id)||!planDate(m.date)||m.date<v.from||m.date>v.to||!['breakfast','lunch','dinner','snack'].includes(m.meal)||!Number.isSafeInteger(m.order)||m.order<0||m.order>55||slots.has(`${m.date}:${m.order}`)||!planId(m.recipe.namespace)||!planId(m.recipe.id)||!Number.isSafeInteger(m.recipe.version)||m.recipe.version<1||m.recipe.version>1e6||m.recipe.variant!==undefined&&m.recipe.variant!==null&&!planId(m.recipe.variant)||!positive(m.amount)||!['serving','g','ml'].includes(m.unit)||m.notes!==undefined&&(typeof m.notes!=='string'||m.notes.length>1000))fail('Nieprawidłowa pozycja jadłospisu.');
-  ids.add(m.id);slots.add(`${m.date}:${m.order}`);days.add(m.date);
+  ids.add(m.id);slots.add(`${m.date}:${m.order}`);
  }
- if(days.size!==7)fail('Plan nie zawiera wszystkich siedmiu dni.');return structuredClone(v);
+ return structuredClone(v);
 }
 export function parseMealPlan(raw){if(typeof raw!=='string'||new TextEncoder().encode(raw).length>2*1024*1024)fail('Plan przekracza 2 MiB.');return validateMealPlan(JSON.parse(raw));}
 export function mealPlanGrid(data){
