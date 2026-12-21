@@ -1,0 +1,26 @@
+[
+  {
+    "mode": "before",
+    "updatesPerSample": 50,
+    "samplesMs": [
+      7.4,
+      6.9,
+      13,
+      4.3,
+      3.8
+    ],
+    "mutations": 6750
+  },
+  {
+    "mode": "after",
+    "updatesPerSample": 50,
+    "samplesMs": [
+      0.3,
+      0.2,
+      0.4,
+      0.2,
+      1.1
+    ],
+    "mutations": 0
+  }
+]

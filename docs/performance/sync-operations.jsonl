@@ -34,7 +34,7 @@
       "prepare": 0,
       "apply": 0,
       "localReads": 1,
-      "localWrites": 0
+      "localWrites": 1
     },
     "periodicChecksHours": 8
   }

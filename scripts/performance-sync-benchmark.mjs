@@ -10,7 +10,7 @@ async function measure(schedule){
 }
 console.log(JSON.stringify({before:await measure(oldSchedule),after:await measure(newSchedule)},null,2));
 import {autoFixture,flushAuto} from '../fixtures/training-auto.mjs';
-import {createTrainingSheetsAuto} from '../training-sheets-auto.js';
-const old=autoFixture();await old.auto.start();await old.auto.setEnabled(true);await flushAuto();await old.advance(8*3600000);old.auto.stop();
-const modern=autoFixture();for(const k of Object.keys(modern.counters))modern.counters[k]=0;const manual=createTrainingSheetsAuto({service:modern.service,local:modern.local,window:null});await manual.start();for(let i=0;i<12;i++)await manual.resume();await manual.wake();manual.stop();
+import {createTrainingSheetsAuto,TRAINING_AUTO_KEY} from '../training-sheets-auto.js';
+const old=autoFixture();await old.auto.start();await old.auto.setEnabled(true);await flushAuto();const consent=old.values.get(TRAINING_AUTO_KEY);await old.advance(8*3600000);old.auto.stop();
+const modern=autoFixture({enabledStorage:[[TRAINING_AUTO_KEY,consent]]});for(const k of Object.keys(modern.counters))modern.counters[k]=0;const manual=createTrainingSheetsAuto({service:modern.service,local:modern.local,window:null});await manual.start();for(let i=0;i<12;i++)await manual.resume();await manual.wake();manual.stop();
 console.log(JSON.stringify({training:{before:old.counters,after:modern.counters,periodicChecksHours:8}},null,2));
