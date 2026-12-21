@@ -1,7 +1,7 @@
 import {syncCenter} from './sync-center-runtime.js';
 export function createSyncCenterCoordinator({runtime=syncCenter,timeoutMs=90000,record=()=>{},setTimer=setTimeout,clearTimer=clearTimeout}={}){
  let current=null,cancelled=false,activeAbort=null;
- function run(){if(current)return current;cancelled=false;runtime.begin();current=(async()=>{const results=[],start=runtime.getEpoch();
+ function run(){if(current)return current;if(runtime.snapshot().running)return Promise.resolve([{lane:'auth',outcome:'deferred',code:'busy'}]);cancelled=false;runtime.begin();current=(async()=>{const results=[],start=runtime.getEpoch();
   for(const id of ['auth','recipes','meal','training','export']){
    if(cancelled){results.push({lane:id,outcome:'blocked',code:'cancelled'});continue;}
    if(id!=='auth'&&runtime.getEpoch()!==start&&runtime.snapshot().auth?.connected!==true){results.push({lane:id,outcome:'blocked',code:'account-changed'});continue;}

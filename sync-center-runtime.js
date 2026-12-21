@@ -2,9 +2,9 @@ import {projectSyncCenter,SYNC_LANES} from './sync-center-model.js';
 export const syncResource=id=>['recipes','meal'].includes(id)?'food':id;
 export function createSyncCenterRuntime(){
  const operations=new Set(),recent=[];
- const owners={},services=new Map(),listeners=new Set(),locks=new Set(),idle=new Map(),contexts=new Map();let online=globalThis.navigator?.onLine!==false,auth=null,epoch=0,running=false,summary=[];
+ const owners={},services=new Map(),listeners=new Set(),locks=new Set(),idle=new Map(),contexts=new Map();let online=globalThis.navigator?.onLine!==false,auth=null,epoch=0,running=false,summary=[],lastPublished=null;
  const snapshot=()=>projectSyncCenter({auth,owners,running,summary,online});
- const publish=()=>{const s=snapshot();for(const f of listeners)f(s);};
+ const publish=()=>{const s=snapshot(),signature=JSON.stringify(s);if(signature===lastPublished)return;lastPublished=signature;for(const f of listeners)f(s);};
  function update(id,patch){if(patch.verified===true&&!patch.state?.running&&!patch.state?.busy&&!patch.state?.reviewing)patch={...patch,error:null};owners[id]={...owners[id],...patch};publish();}
  function setAuth(value){if(auth&&auth.connected!==value.connected){const e={lane:'auth',outcome:value.connected?'checked':(!value.recoveryEnabled&&!value.interactionRequired?'disconnected':'blocked'),time:Date.now(),code:value.connected||!value.recoveryEnabled&&!value.interactionRequired?null:'authorization-required'};if(operations.size)for(const f of operations)f(e);else recent.push(e);}
  if(auth?.account!==value.account||auth?.connected!==value.connected){epoch++;for(const o of Object.values(owners))o.verified=false;}auth={...value};publish();}

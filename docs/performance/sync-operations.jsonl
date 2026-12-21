@@ -1,0 +1,41 @@
+{
+  "before": {
+    "activeHours": 8,
+    "resumes": 12,
+    "scheduledSourceChecks": 53,
+    "statusReads": 1,
+    "intervals": 1,
+    "listeners": 5
+  },
+  "after": {
+    "activeHours": 8,
+    "resumes": 12,
+    "scheduledSourceChecks": 0,
+    "statusReads": 0,
+    "intervals": 0,
+    "listeners": 0
+  }
+}
+{
+  "training": {
+    "before": {
+      "reads": 17,
+      "payloads": 1,
+      "status": 71,
+      "prepare": 2,
+      "apply": 1,
+      "localReads": 1,
+      "localWrites": 35
+    },
+    "after": {
+      "reads": 0,
+      "payloads": 0,
+      "status": 1,
+      "prepare": 0,
+      "apply": 0,
+      "localReads": 1,
+      "localWrites": 0
+    },
+    "periodicChecksHours": 8
+  }
+}

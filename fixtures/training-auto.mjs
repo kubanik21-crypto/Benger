@@ -1,5 +1,5 @@
 import {createTrainingSheets} from '../training-sheets.js';
-import {createTrainingSheetsAuto} from '../training-sheets-auto.js';
+import {createTrainingSheetsAuto} from './performance-1.0.31/training-sheets-auto.mjs';
 import {publishTrainingRows} from '../training-sheets-contract.js';
 import {trainingFile} from './training-plan.mjs';
 import {emptyTraining} from '../training-model.js';
