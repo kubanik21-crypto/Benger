@@ -19,6 +19,9 @@ test('Android compact widget keeps all data in a supported scrollable collection
  const {readFile}=await import('node:fs/promises');const prefix='android/app/src/main/';
  const info=await readFile(prefix+'res/xml/benger_today_widget_info.xml','utf8'),host=await readFile(prefix+'res/layout/benger_widget_host.xml','utf8');
  assert.match(info,/minHeight="146dp"/);assert.match(info,/minResizeHeight="110dp"/);assert.match(info,/targetCellWidth="4"/);assert.match(info,/targetCellHeight="2"/);assert.match(info,/resizeMode="horizontal\|vertical"/);assert.match(info,/updatePeriodMillis="1800000"/);assert.match(host,/<ListView/);assert.ok(!host.includes('<ScrollView'));
+ assert.match(host,/id="@\+id\/widget_card"[^>]*layout_height="wrap_content"/);
+ assert.match(host,/id="@\+id\/widget_content"[^>]*layout_height="wrap_content"/);
+ const compact=await readFile(prefix+'res/layout/benger_match_compact.xml','utf8');assert.ok(!compact.includes('layout_width="0dp"'));
  for(const name of ['benger_today_widget','benger_match_compact']){const body=await readFile(prefix+'res/layout/'+name+'.xml','utf8');for(const id of ['widget_header','widget_updated','widget_kcal','widget_goal','widget_progress','widget_training','widget_match_caption','widget_match_days'])assert.ok(body.includes('@+id/'+id));assert.ok(!/ellipsize|maxLines|autoSizeTextType/.test(body));assert.ok(!/id="@\+id\/widget_(?:goal|progress|training)"[^>]*visibility="gone"/.test(body));assert.ok(!/layout_height="0dp"/.test(body));}
  const manifest=await readFile(prefix+'AndroidManifest.xml','utf8'),service=await readFile(prefix+'java/io/github/kubanik21crypto/benger/BengerWidgetContentService.java','utf8');assert.match(manifest,/BengerWidgetContentService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false"/);assert.ok(!/Http|SharedPreferences|setItem|schedule|postDelayed/.test(service));
 });
