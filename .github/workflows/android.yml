@@ -169,7 +169,7 @@ jobs:
           rm -rf android/app/build
 
   widget-layout-tests:
-    if: github.repository == 'kubanik21-crypto/Benger' && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/android-apk')
+    if: github.repository == 'kubanik21-crypto/Benger' && github.ref == 'refs/heads/feature/local-sync-export' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[picker-test-apk]')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
