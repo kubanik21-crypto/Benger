@@ -22,3 +22,11 @@ Na zdjęciu użytkownika szeroki opis treningu łamał się w połowie szerokoś
 Zaktualizować aplikację bez odinstalowania; sprawdzić 4×2/5×2, krótki i długi opis treningu, większą czcionkę oraz opcjonalny mecz. Przy wysokim obszarze launchera wolne miejsce pozostaje poza kartą; przyciski mają przylegać do jej treści. Widget można zmniejszyć uchwytami. Brak potrzeby zmieniania danych lub konfiguracji Google. Po aktualizacji sprawdzić również przewijanie i cztery istniejące skróty.
 
 Gałąź feature/local-sync-export, bez merge do main i wdrożenia produkcyjnego.
+
+## Artefakt i wynik końcowy
+
+Pełny [run 51111580417](https://github.com/kubanik21-crypto/Benger/actions/runs/51111580417) zakończony **success**: Node, Chromium, renderowanie 96 scenariuszy, release build i lint. Brak czerwonych etapów.
+
+APK 1.0.34, commit `d1d38066279d06cffcbc04e86133f64a8d0e0ce9`. Artefakt `Benger-UNSIGNED-1.0.34-d1d38066279d06cffcbc04e86133f64a8d0e0ce9` w sekcji Artifacts. SHA-256 archiwum według API GitHuba: `d972038ccf80732e5eb96ad183febd84de1a0e0fcc636d3718f966ac515b3cdd`.
+
+Artefakt jest niepodpisany — nie instalować. Wymaga dotychczasowego podpisu offline. Skrypt wymaga tego samego applicationId i certyfikatu oraz versionCode wyższego niż 30714984 z wersji 1.0.33. Nie wygenerowano nowego klucza. Konfiguracja Google zachowana.
