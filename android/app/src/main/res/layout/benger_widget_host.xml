@@ -1,8 +1,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="4dp" android:background="@drawable/widget_background">
+    android:orientation="vertical" android:gravity="top">
+    <LinearLayout android:id="@+id/widget_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="8dp" android:background="@drawable/widget_background">
     <ListView android:id="@+id/widget_content" android:layout_width="match_parent"
-        android:layout_height="0dp" android:layout_weight="1" android:divider="@null"
+        android:layout_height="wrap_content" android:layout_weight="1" android:divider="@null"
         android:scrollbars="vertical" android:scrollbarStyle="insideInset" android:fadeScrollbars="false" android:cacheColorHint="@android:color/transparent"
         android:contentDescription="Dane widżetu. Przewiń, jeśli treść nie mieści się w wybranym rozmiarze." />
     <LinearLayout android:id="@+id/widget_actions" android:layout_width="match_parent"
@@ -21,5 +23,6 @@
         <TextView android:id="@+id/widget_refresh" android:layout_width="44dp" android:layout_height="wrap_content"
             android:minHeight="44dp" android:gravity="center" android:text="↻" android:textSize="28sp"
             android:contentDescription="Odśwież dane w Bengerze" android:textColor="@color/widget_fg" />
+    </LinearLayout>
     </LinearLayout>
 </LinearLayout>
