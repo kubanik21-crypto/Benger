@@ -169,7 +169,7 @@ jobs:
           rm -rf android/app/build
 
   widget-layout-tests:
-    if: github.repository == 'kubanik21-crypto/Benger' && github.ref == 'refs/heads/feature/local-sync-export' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[picker-test-apk]')))
+    if: github.repository == 'kubanik21-crypto/Benger' && github.ref == 'refs/heads/feature/local-sync-export' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[picker-test-apk]') || contains(github.event.head_commit.message, '[widget-layout-only]'))))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -195,14 +195,9 @@ jobs:
         run: |
           cd android
           set +e
-          ./gradlew --no-daemon --console=plain -PbengerUnsignedApk=true -PbengerWidgetRenderTests=true :app:testDebugUnitTest --tests '*WidgetResponsiveLayoutTest'
-          render_status=$?
+          ./gradlew --no-daemon --console=plain -PbengerUnsignedApk=true -PbengerWidgetRenderTests=true :app:testDebugUnitTest --tests '*WidgetResponsiveLayoutTest' 2>&1 | tee "$RUNNER_TEMP/benger-widget-render.log"
+          render_status=${PIPESTATUS[0]}
           set -e
           cd ..
-          if [ -f android/app/build/test-results/testDebugUnitTest/TEST-io.github.kubanik21crypto/benger/WidgetResponsiveLayoutTest.xml ]; then
-            node scripts/android/report-widget-render.mjs
-          else
-            echo '::error::Widget rendering test did not produce its report.'
-            exit 1
-          fi
+          node scripts/android/report-widget-render.mjs "$RUNNER_TEMP/benger-widget-render.log"
           exit "$render_status"
