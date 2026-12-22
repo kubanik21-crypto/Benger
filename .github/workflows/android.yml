@@ -190,7 +190,7 @@ jobs:
       - name: Android SDK
         run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager 'platforms;android-36' 'build-tools;36.0.0'"
       - run: npm run android:prepare
-      - name: Simulated Android 35 widget layout, 48 size/font scenarios
+      - name: Simulated Android 35 widget layout, 96 size/font/match/label scenarios
         shell: bash
         run: |
           cd android
