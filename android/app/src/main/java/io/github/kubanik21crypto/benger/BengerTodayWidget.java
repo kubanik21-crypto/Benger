@@ -68,20 +68,23 @@ public class BengerTodayWidget extends AppWidgetProvider {
         if(!ArenaShot.allowed(c)||count(c)==0||count(c)>4){try{updateAll(c);}finally{if(finish!=null)finish.run();}return;}
         try{shotWorker.execute(()->{try{for(int frame=0;frame<=12;frame++){if(token!=shotGeneration.get()||count(c)==0||android.os.SystemClock.uptimeMillis()>deadline)return;for(int id:AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,BengerTodayWidget.class)))render(c,id,frame/12f);if(frame<12)Thread.sleep(125);}Thread.sleep(180);}catch(Exception ignored){}finally{try{if(token==shotGeneration.get())for(int id:AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,BengerTodayWidget.class)))render(c,id);}finally{if(finish!=null)finish.run();}}});}catch(java.util.concurrent.RejectedExecutionException error){try{updateAll(c);}finally{if(finish!=null)finish.run();}}
     }
-    static void updateAll(Context c){shotGeneration.incrementAndGet();for(int id:AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,BengerTodayWidget.class)))render(c,id);}
-    static boolean compactLayout(int minHeight,int maxHeight,boolean portrait){int height=portrait?maxHeight:minHeight;if(height<=0)height=minHeight>0?minHeight:380;return height<380;}
-    static void render(Context c,int id){render(c,id,null);}
-    private static void render(Context c,int id,Float shot){
-        Bundle size=AppWidgetManager.getInstance(c).getAppWidgetOptions(id);
+    static void updateAll(Context c){shotGeneration.incrementAndGet();shotFrames.clear();for(int id:AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,BengerTodayWidget.class)))render(c,id);}
+    static final java.util.concurrent.ConcurrentHashMap<Integer,Float> shotFrames=new java.util.concurrent.ConcurrentHashMap<>();
+    static RemoteViews content(Context c,int id){
+        Bundle options=AppWidgetManager.getInstance(c).getAppWidgetOptions(id);
         boolean portrait=c.getResources().getConfiguration().orientation!=android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-        boolean compact=compactLayout(size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,0),size.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,0),portrait);
-        RemoteViews v=new RemoteViews(c.getPackageName(),compact?R.layout.benger_match_compact:R.layout.benger_today_widget);
-        v.setTextViewText(R.id.widget_header,dayTitle(new Date()));
+        int width=WidgetLayoutPolicy.width(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH),portrait);
+        int height=WidgetLayoutPolicy.height(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),portrait);
+        return content(c,width,height,c.getResources().getConfiguration().fontScale,cached(c),new Date(),shotFrames.get(id));
+    }
+    static RemoteViews content(Context c,int width,int height,float scale,String raw,Date now,Float shot){
+        RemoteViews v=new RemoteViews(c.getPackageName(),WidgetLayoutPolicy.columns(width,height,scale)?R.layout.benger_match_compact:R.layout.benger_today_widget);
+        v.setTextViewText(R.id.widget_header,dayTitle(now));
         v.setViewVisibility(R.id.widget_match_panel,android.view.View.GONE);
         v.setTextViewText(R.id.widget_kcal,"Otwórz Bengera");v.setTextViewText(R.id.widget_goal,"Aby odświeżyć lokalne dane");v.setTextViewText(R.id.widget_training,"Sprawdź dzisiejszy trening");v.setTextViewText(R.id.widget_updated,"Dane wymagają odświeżenia");v.setProgressBar(R.id.widget_progress,100,0,false);
         try{
-            JSONObject data=validate(cached(c));JSONArray days=data.getJSONArray("days");JSONObject row=null;
-            for(int i=0;i<days.length();i++)if(today().equals(days.getJSONObject(i).getString("date")))row=days.getJSONObject(i);
+            JSONObject data=validate(raw);JSONArray days=data.getJSONArray("days");JSONObject row=null;
+            for(int i=0;i<days.length();i++)if(new SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(now).equals(days.getJSONObject(i).getString("date")))row=days.getJSONObject(i);
             if(row!=null){double eaten=row.getDouble("kcal");v.setTextViewText(R.id.widget_kcal,kcal(eaten)+" kcal");
                 if(row.isNull("goalKcal"))v.setTextViewText(R.id.widget_goal,"Bez ustawionego celu");else {double goal=row.getDouble("goalKcal");v.setTextViewText(R.id.widget_goal,"Cel "+kcal(goal)+" · "+(eaten<=goal?"pozostało "+kcal(goal-eaten):"ponad cel "+kcal(eaten-goal))+" kcal");v.setProgressBar(R.id.widget_progress,100,progress(eaten,goal),false);}
                 if(row.has("match")){
@@ -97,13 +100,30 @@ public class BengerTodayWidget extends AppWidgetProvider {
                 v.setTextViewText(R.id.widget_training,row.getString("training"));v.setTextViewText(R.id.widget_updated,"Aktualizacja: "+new SimpleDateFormat("dd.MM HH:mm",new Locale("pl","PL")).format(new Date(data.getLong("generatedAt"))));
             }
         }catch(Exception ignored){/* Never replace invalid source data with invented totals. */}
-        Intent play=new Intent(c,BengerTodayWidget.class).setAction(PLAY);v.setOnClickPendingIntent(R.id.widget_play,PendingIntent.getBroadcast(c,777,play,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
-        v.setOnClickPendingIntent(R.id.widget_match_panel,shortcut(c,"match"));
-        v.setOnClickPendingIntent(R.id.widget_header,shortcut(c,"open"));v.setOnClickPendingIntent(R.id.widget_refresh,shortcut(c,"refresh"));v.setOnClickPendingIntent(R.id.widget_training,shortcut(c,"training"));v.setOnClickPendingIntent(R.id.widget_meal,shortcut(c,"meal"));v.setOnClickPendingIntent(R.id.widget_weight,shortcut(c,"weight"));
-        AppWidgetManager.getInstance(c).updateAppWidget(id,v);
+        for(String action:new String[]{"open","training","match"})v.setOnClickFillInIntent(action.equals("open")?R.id.widget_header:action.equals("training")?R.id.widget_training:R.id.widget_match_panel,new Intent().putExtra(EXTRA,action));
+        return v;
     }
+    static void render(Context c,int id){render(c,id,null);}
+    private static void render(Context c,int id,Float shot){
+        if(shot==null)shotFrames.remove(id);else shotFrames.put(id,shot);
+        RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.benger_widget_host);
+        Intent adapter=new Intent(c,BengerWidgetContentService.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id)
+            .setData(android.net.Uri.parse("benger-widget://content/"+id));
+        v.setRemoteAdapter(R.id.widget_content,adapter);
+        // Collection fill-in intents require a mutable template; component/action/package are fixed.
+        Intent open=new Intent(c,MainActivity.class).setPackage(c.getPackageName()).setAction(ACTION)
+            .setData(android.net.Uri.parse("benger-widget://action/"+id))
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        int mutable=android.os.Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0;
+        v.setPendingIntentTemplate(R.id.widget_content,PendingIntent.getActivity(c,id,open,PendingIntent.FLAG_UPDATE_CURRENT|mutable));
+        Intent play=new Intent(c,BengerTodayWidget.class).setAction(PLAY);v.setOnClickPendingIntent(R.id.widget_play,PendingIntent.getBroadcast(c,777,play,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
+        v.setOnClickPendingIntent(R.id.widget_refresh,shortcut(c,"refresh"));v.setOnClickPendingIntent(R.id.widget_meal,shortcut(c,"meal"));v.setOnClickPendingIntent(R.id.widget_weight,shortcut(c,"weight"));
+        AppWidgetManager manager=AppWidgetManager.getInstance(c);manager.updateAppWidget(id,v);
+        manager.notifyAppWidgetViewDataChanged(id,R.id.widget_content);
+    }
+    @Override public void onDeleted(Context c,int[] ids){for(int id:ids)shotFrames.remove(id);}
     @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){updateAll(c);}
     @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle b){updateAll(c);}
-    @Override public void onDisabled(Context c){shotGeneration.incrementAndGet();c.getSharedPreferences(PREF,Context.MODE_PRIVATE).edit().clear().apply();}
+    @Override public void onDisabled(Context c){shotGeneration.incrementAndGet();shotFrames.clear();c.getSharedPreferences(PREF,Context.MODE_PRIVATE).edit().clear().apply();}
     @Override public void onReceive(Context c,Intent i){if(PLAY.equals(i.getAction())){final PendingResult pending=goAsync();playShot(c,pending::finish);return;}super.onReceive(c,i);String a=i.getAction();if(Intent.ACTION_DATE_CHANGED.equals(a)||Intent.ACTION_TIME_CHANGED.equals(a)||Intent.ACTION_TIMEZONE_CHANGED.equals(a))updateAll(c);}
 }

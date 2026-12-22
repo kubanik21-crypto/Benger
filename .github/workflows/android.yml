@@ -166,3 +166,40 @@ jobs:
         run: |
           rm -rf "$RUNNER_TEMP/benger-picker-apk"
           rm -rf android/app/build
+
+  widget-layout-tests:
+    if: github.repository == 'kubanik21-crypto/Benger' && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/android-apk')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run android:prepare
+      - name: Simulated Android 35 widget layout, 48 size/font scenarios
+        shell: bash
+        run: |
+          cd android
+          set +e
+          ./gradlew --no-daemon --console=plain -PbengerUnsignedApk=true -PbengerWidgetRenderTests=true :app:testDebugUnitTest --tests '*WidgetResponsiveLayoutTest'
+          render_status=$?
+          set -e
+          cd ..
+          if [ -f android/app/build/test-results/testDebugUnitTest/TEST-io.github.kubanik21crypto/benger/WidgetResponsiveLayoutTest.xml ]; then
+            node scripts/android/report-widget-render.mjs
+          else
+            echo '::error::Widget rendering test did not produce its report.'
+            exit 1
+          fi
+          exit "$render_status"

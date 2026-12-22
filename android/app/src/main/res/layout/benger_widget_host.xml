@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="4dp" android:background="@drawable/widget_background">
+    <ListView android:id="@+id/widget_content" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:divider="@null"
+        android:scrollbars="vertical" android:scrollbarStyle="insideOverlay"
+        android:contentDescription="Dane widżetu. Przewiń, jeśli treść nie mieści się w wybranym rozmiarze." />
+    <LinearLayout android:id="@+id/widget_actions" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+        <TextView android:id="@+id/widget_meal" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="44dp" android:gravity="center"
+            android:layout_marginEnd="2dp" android:background="@drawable/widget_shortcut_background"
+            android:text="+ Posiłek" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/widget_fg" />
+        <TextView android:id="@+id/widget_weight" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="44dp" android:gravity="center"
+            android:layout_marginStart="2dp" android:background="@drawable/widget_shortcut_background"
+            android:text="+ Waga" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/widget_fg" />
+        <TextView android:id="@+id/widget_play" android:layout_width="44dp" android:layout_height="wrap_content"
+            android:minHeight="44dp" android:gravity="center" android:text="▶" android:textSize="20sp"
+            android:contentDescription="Odtwórz krótki rzut do kosza" android:textColor="@color/widget_fg" />
+        <TextView android:id="@+id/widget_refresh" android:layout_width="44dp" android:layout_height="wrap_content"
+            android:minHeight="44dp" android:gravity="center" android:text="↻" android:textSize="28sp"
+            android:contentDescription="Odśwież dane w Bengerze" android:textColor="@color/widget_fg" />
+    </LinearLayout>
+</LinearLayout>
