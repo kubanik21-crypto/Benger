@@ -3,7 +3,7 @@
     android:orientation="vertical" android:padding="4dp" android:background="@drawable/widget_background">
     <ListView android:id="@+id/widget_content" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:divider="@null"
-        android:scrollbars="vertical" android:scrollbarStyle="insideOverlay"
+        android:scrollbars="vertical" android:scrollbarStyle="insideInset" android:fadeScrollbars="false" android:cacheColorHint="@android:color/transparent"
         android:contentDescription="Dane widżetu. Przewiń, jeśli treść nie mieści się w wybranym rozmiarze." />
     <LinearLayout android:id="@+id/widget_actions" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">

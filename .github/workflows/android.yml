@@ -103,7 +103,7 @@ jobs:
         env:
           PICKER_KEY_PRESENT: ${{ secrets.BENGER_PICKER_API_KEY != '' }}
         run: |
-          node -e 'if(require("./package.json").version!=="1.0.32")process.exit(1);if(process.env.PICKER_KEY_PRESENT!=="true")throw Error("Required Picker secret is missing.")'
+          node -e 'if(require("./package.json").version!=="1.0.33")process.exit(1);if(process.env.PICKER_KEY_PRESENT!=="true")throw Error("Required Picker secret is missing.")'
           git merge-base --is-ancestor 759df23 HEAD
           git merge-base --is-ancestor 58bfd99 HEAD
           git merge-base --is-ancestor 540344f HEAD
@@ -114,6 +114,7 @@ jobs:
           git merge-base --is-ancestor abf1373 HEAD
           git merge-base --is-ancestor 1eef62c HEAD
           git merge-base --is-ancestor ea0195f HEAD
+          git merge-base --is-ancestor 0dc8bee HEAD
       - run: npm ci
       - name: Node regression tests
         run: npm test
@@ -138,7 +139,7 @@ jobs:
           BENGER_RECIPE_PICKER_ENABLED: 'true'
           BENGER_PICKER_APP_ID: '481332161595'
           BENGER_GOOGLE_OAUTH_PROJECT_NUMBER: '481332161595'
-          BENGER_PREVIOUS_VERSION_CODE: '30449043'
+          BENGER_PREVIOUS_VERSION_CODE: '30616250'
           BENGER_PICKER_API_KEY: ${{ secrets.BENGER_PICKER_API_KEY }}
         run: |
           set +e
@@ -154,7 +155,7 @@ jobs:
       - name: UNSIGNED artifact for local signing — DO NOT INSTALL
         uses: actions/upload-artifact@v4
         with:
-          name: Benger-UNSIGNED-1.0.32-${{ github.sha }}
+          name: Benger-UNSIGNED-1.0.33-${{ github.sha }}
           path: |
             ${{ runner.temp }}/benger-picker-apk/*.apk
             ${{ runner.temp }}/benger-picker-apk/metadata.json
@@ -186,6 +187,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci
+      - name: Android SDK
+        run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager 'platforms;android-36' 'build-tools;36.0.0'"
       - run: npm run android:prepare
       - name: Simulated Android 35 widget layout, 48 size/font scenarios
         shell: bash
